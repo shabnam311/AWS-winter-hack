@@ -1,0 +1,183 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Andaaz Se backend
+
+Parameters:
+  WebOrigin: {Type: String, Default: '*'}   # set to the Amplify URL before sharing
+  ModelId: {Type: String, Default: global.amazon.nova-2-lite-v1:0}
+  DailyUploadLimit: {Type: Number, Default: 50}
+  AlertEmail: {Type: String}
+
+Globals:
+  Function:
+    Runtime: python3.13
+    Architectures: [arm64]
+    MemorySize: 1024
+    Timeout: 29
+    Environment:
+      Variables:
+        TABLE: !Ref Table
+        BUCKET: !Ref Media
+        MODEL_ID: !Ref ModelId
+
+Resources:
+  Media:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      LifecycleConfiguration:
+        Rules:
+          - {Id: expire-media, Status: Enabled, ExpirationInDays: 90}
+      CorsConfiguration:
+        CorsRules:
+          - AllowedOrigins: [!Ref WebOrigin]
+            AllowedMethods: [GET, POST, HEAD]
+            AllowedHeaders: ['*']
+
+  Table:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions: [{AttributeName: pk, AttributeType: S}]
+      KeySchema: [{AttributeName: pk, KeyType: HASH}]
+      PointInTimeRecoverySpecification: {PointInTimeRecoveryEnabled: true}
+
+  Http:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      CorsConfiguration:
+        AllowOrigins: [!Ref WebOrigin]
+        AllowMethods: [GET, POST, DELETE, OPTIONS]
+        AllowHeaders: [content-type, x-edit-key]
+      DefaultRouteSettings: {ThrottlingRateLimit: 10, ThrottlingBurstLimit: 20}
+
+  ApiFn:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/
+      Handler: api.handler
+      Environment:
+        Variables:
+          STATE_MACHINE: !Ref Pipeline
+          DAILY_LIMIT: !Ref DailyUploadLimit
+      Policies:
+        - S3CrudPolicy: {BucketName: !Ref Media}
+        - DynamoDBCrudPolicy: {TableName: !Ref Table}
+        - StepFunctionsExecutionPolicy: {StateMachineName: !GetAtt Pipeline.Name}
+        - Statement:
+            - {Effect: Allow, Action: 'polly:SynthesizeSpeech', Resource: '*'}
+      Events:
+        Any:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Http, Path: '/{proxy+}', Method: ANY}
+
+  RecipeFn:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/
+      Handler: pipeline.handler
+      Timeout: 600
+      MemorySize: 2048
+      Policies:
+        - S3CrudPolicy: {BucketName: !Ref Media}
+        - DynamoDBCrudPolicy: {TableName: !Ref Table}
+        - Statement:
+            - Effect: Allow
+              Action: [bedrock:InvokeModel, bedrock:InvokeModelWithResponseStream]
+              Resource:
+                - !Sub arn:aws:bedrock:*:${AWS::AccountId}:inference-profile/*
+                - arn:aws:bedrock:*::foundation-model/amazon.*
+                - arn:aws:bedrock:::foundation-model/amazon.*
+
+  Pipeline:
+    Type: AWS::Serverless::StateMachine
+    Properties:
+      DefinitionSubstitutions:
+        RecipeFnArn: !GetAtt RecipeFn.Arn
+        BucketName: !Ref Media
+        TableName: !Ref Table
+      Policies:
+        - LambdaInvokePolicy: {FunctionName: !Ref RecipeFn}
+        - S3CrudPolicy: {BucketName: !Ref Media}
+        - DynamoDBWritePolicy: {TableName: !Ref Table}
+        - Statement:
+            - Effect: Allow
+              Action: [transcribe:StartTranscriptionJob, transcribe:GetTranscriptionJob]
+              Resource: '*'
+      Definition:
+        StartAt: Transcribe
+        States:
+          Transcribe:
+            Type: Task
+            Resource: arn:aws:states:::aws-sdk:transcribe:startTranscriptionJob
+            Parameters:
+              TranscriptionJobName.$: $$.Execution.Name
+              IdentifyMultipleLanguages: true
+              LanguageOptions: [hi-IN, en-IN]
+              Media:
+                MediaFileUri.$: States.Format('s3://${BucketName}/videos/{}.mp4', $.recipeId)
+              OutputBucketName: ${BucketName}
+              OutputKey.$: States.Format('transcripts/{}.json', $.recipeId)
+            ResultPath: null
+            Catch: [{ErrorEquals: [States.ALL], ResultPath: $.error, Next: MarkFailed}]
+            Next: Wait
+          Wait: {Type: Wait, Seconds: 15, Next: CheckJob}
+          CheckJob:
+            Type: Task
+            Resource: arn:aws:states:::aws-sdk:transcribe:getTranscriptionJob
+            Parameters:
+              TranscriptionJobName.$: $$.Execution.Name
+            ResultPath: $.job
+            Retry: [{ErrorEquals: [States.ALL], IntervalSeconds: 5, MaxAttempts: 3}]
+            Catch: [{ErrorEquals: [States.ALL], ResultPath: $.error, Next: MarkFailed}]
+            Next: Done
+          Done:
+            Type: Choice
+            Choices:
+              - {Variable: $.job.TranscriptionJob.TranscriptionJobStatus, StringEquals: COMPLETED, Next: BuildRecipe}
+              - {Variable: $.job.TranscriptionJob.TranscriptionJobStatus, StringEquals: FAILED, Next: MarkFailed}
+            Default: Wait
+          BuildRecipe:
+            Type: Task
+            Resource: ${RecipeFnArn}
+            Retry: [{ErrorEquals: [States.ALL], IntervalSeconds: 20, MaxAttempts: 2, BackoffRate: 2}]
+            Catch: [{ErrorEquals: [States.ALL], ResultPath: $.error, Next: MarkFailed}]
+            End: true
+          MarkFailed:
+            Type: Task
+            Resource: arn:aws:states:::dynamodb:updateItem
+            Parameters:
+              TableName: ${TableName}
+              Key: {pk: {S.$: "States.Format('RECIPE#{}', $.recipeId)"}}
+              UpdateExpression: 'SET #s = :f'
+              ExpressionAttributeNames: {'#s': status}
+              ExpressionAttributeValues: {':f': {S: FAILED}}
+            Next: Failed
+          Failed: {Type: Fail}
+
+  Alerts:
+    Type: AWS::SNS::Topic
+    Properties:
+      Subscription: [{Protocol: email, Endpoint: !Ref AlertEmail}]
+
+  PipelineFailures:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      Namespace: AWS/States
+      MetricName: ExecutionsFailed
+      Dimensions: [{Name: StateMachineArn, Value: !Ref Pipeline}]
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref Alerts]
+
+Outputs:
+  ApiUrl: {Value: !Sub 'https://${Http}.execute-api.${AWS::Region}.amazonaws.com'}
+  Bucket: {Value: !Ref Media}
