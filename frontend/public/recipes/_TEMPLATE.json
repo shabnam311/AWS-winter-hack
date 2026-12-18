@@ -1,0 +1,88 @@
+{
+  "_comment": "Template for adding a static recipe to public/recipes/. Add a summary entry to public/recipes/index.json and save the full recipe JSON at public/recipes/{slug}.json.",
+  "index_entry_example": {
+    "slug": "example-slug",
+    "title": "Recipe title",
+    "cook": {
+      "name": "Cook name",
+      "relation": "Optional relation"
+    },
+    "tags": ["winter", "dessert"],
+    "duration_sec": 390,
+    "thumb": "/frames/example.jpg",
+    "counts": {
+      "said": 8,
+      "shown": 3,
+      "not_said": 2,
+      "answered": 1
+    },
+    "verified": {
+      "by": "Reviewer name"
+    },
+    "video": {
+      "kind": "youtube",
+      "id": "YOUTUBE_VIDEO_ID",
+      "credit": "Channel or family credit"
+    }
+  },
+  "full_recipe_example": {
+    "id": "example-slug",
+    "title": "Recipe title",
+    "status": "READY",
+    "duration_sec": 390,
+    "cook": {
+      "name": "Cook name",
+      "relation": "Optional relation"
+    },
+    "prep_minutes": 15,
+    "cook_minutes": 30,
+    "servings": 4,
+    "verified": {
+      "by": "Reviewer name"
+    },
+    "video": {
+      "kind": "youtube",
+      "id": "YOUTUBE_VIDEO_ID",
+      "credit": "Channel or family credit"
+    },
+    "notes": [
+      {
+        "text": "Optional cook note",
+        "at": 120
+      }
+    ],
+    "ingredients": [
+      {
+        "id": "ing-1",
+        "name": "Ingredient name",
+        "quantity": "1",
+        "unit": "cup",
+        "source": "said",
+        "her_words": "Exact words spoken by the cook",
+        "at": 18
+      }
+    ],
+    "steps": [
+      {
+        "id": "step-1",
+        "text_en": "English step instruction",
+        "text_hi": "हिन्दी चरण निर्देश",
+        "start": 10,
+        "end": 65,
+        "ingredient_ids": ["ing-1"],
+        "frame_url": "/frames/step-1.jpg",
+        "checks": ["Visual cue in English"],
+        "checks_hi": ["हिन्दी में जाँच बिंदु"],
+        "timer_seconds": 300,
+        "needs_review": false
+      }
+    ],
+    "questions": [
+      {
+        "id": "q-1",
+        "ingredient_id": "ing-2",
+        "text": "Question for the cook about an unstated amount"
+      }
+    ]
+  }
+}
