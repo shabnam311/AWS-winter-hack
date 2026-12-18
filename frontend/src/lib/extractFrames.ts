@@ -7,7 +7,14 @@ export interface ExtractFramesOptions {
 }
 
 function seekVideo(video: HTMLVideoElement, timeSec: number): Promise<void> {
+  if (Math.abs(video.currentTime - timeSec) < 0.01) {
+    return Promise.resolve()
+  }
   return new Promise((resolve, reject) => {
+    const timer = window.setTimeout(() => {
+      cleanup()
+      resolve()
+    }, 3000)
     const onSeeked = () => {
       cleanup()
       resolve()
@@ -17,6 +24,7 @@ function seekVideo(video: HTMLVideoElement, timeSec: number): Promise<void> {
       reject(new Error('Failed to seek video while extracting frames'))
     }
     const cleanup = () => {
+      window.clearTimeout(timer)
       video.removeEventListener('seeked', onSeeked)
       video.removeEventListener('error', onError)
     }
