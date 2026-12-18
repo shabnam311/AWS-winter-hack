@@ -73,16 +73,29 @@ async function requestJson<T>(path: string, init: RequestInit = {}): Promise<T> 
   return (await response.json()) as T
 }
 
-function putBlobWithProgress(
-  url: string,
+function uploadBlobWithProgress(
+  target: string,
   body: Blob,
   contentType: string,
   onProgress?: (percent: number) => void,
 ): Promise<void> {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest()
-    xhr.open('PUT', url, true)
-    xhr.setRequestHeader('Content-Type', contentType)
+    let payload: Blob | FormData = body
+
+    if (target.startsWith('{')) {
+      const post = JSON.parse(target) as { url: string; fields: Record<string, string> }
+      const form = new FormData()
+      for (const [k, v] of Object.entries(post.fields)) {
+        form.append(k, v)
+      }
+      form.append('file', body)
+      payload = form
+      xhr.open('POST', post.url, true)
+    } else {
+      xhr.open('PUT', target, true)
+      xhr.setRequestHeader('Content-Type', contentType)
+    }
 
     xhr.upload.onprogress = (event) => {
       if (event.lengthComputable && onProgress) {
@@ -103,16 +116,36 @@ function putBlobWithProgress(
       reject(new ApiError('Network error while uploading file', 0))
     }
 
-    xhr.send(body)
+    xhr.send(payload)
   })
 }
 
-export async function createRecipe(): Promise<CreateRecipeResponse> {
+export async function createRecipe(
+  frameSeconds: number[] = [0],
+  consent = true,
+): Promise<CreateRecipeResponse> {
   if (USE_MOCK) {
     return mockCreateRecipe()
   }
-  const raw = await requestJson<unknown>('/recipes', { method: 'POST' })
-  const mapped = mapCreateRecipeResponse(raw)
+  const raw = (await requestJson<Record<string, unknown>>('/uploads', {
+    method: 'POST',
+    body: JSON.stringify({ frameSeconds, consent }),
+  })) as {
+    recipeId?: string
+    editKey?: string
+    video?: { url: string; fields: Record<string, string> }
+    frames?: Record<string, { url: string; fields: Record<string, string> }>
+  }
+
+  const frameEntries = Object.entries(raw.frames ?? {}).sort(
+    ([a], [b]) => Number(a) - Number(b),
+  )
+  const mapped = mapCreateRecipeResponse({
+    id: raw.recipeId ?? '',
+    edit_key: raw.editKey ?? '',
+    upload_url: raw.video ? JSON.stringify(raw.video) : '',
+    frame_upload_urls: frameEntries.map(([, post]) => JSON.stringify(post)),
+  })
   if (mapped.id && mapped.edit_key) {
     saveEditKey(mapped.id, mapped.edit_key)
   }
@@ -127,10 +160,11 @@ export async function uploadVideo(
   if (USE_MOCK) {
     return mockUploadVideo(uploadUrl, file, onProgress)
   }
-  return putBlobWithProgress(
+  const videoBlob = file.type === 'video/mp4' ? file : new Blob([file], { type: 'video/mp4' })
+  return uploadBlobWithProgress(
     uploadUrl,
-    file,
-    file.type || 'video/mp4',
+    videoBlob,
+    'video/mp4',
     onProgress,
   )
 }
@@ -139,15 +173,17 @@ export async function uploadFrame(uploadUrl: string, blob: Blob): Promise<void> 
   if (USE_MOCK) {
     return mockUploadFrame()
   }
-  return putBlobWithProgress(uploadUrl, blob, 'image/jpeg')
+  return uploadBlobWithProgress(uploadUrl, blob, 'image/jpeg')
 }
 
 export async function startProcessing(id: string): Promise<void> {
   if (USE_MOCK) {
     return mockStartProcessing(id)
   }
+  const editKey = getEditKey(id)
   await requestJson<void>(`/recipes/${encodeURIComponent(id)}/process`, {
     method: 'POST',
+    headers: editKey ? { 'X-Edit-Key': editKey } : {},
   })
 }
 
@@ -198,10 +234,20 @@ export async function getRecipe(id: string): Promise<Recipe> {
   if (USE_MOCK) {
     return mockGetRecipe(id)
   }
-  const raw = await requestJson<unknown>(`/recipes/${encodeURIComponent(id)}`, {
-    method: 'GET',
+  const raw = (await requestJson<Record<string, unknown>>(
+    `/recipes/${encodeURIComponent(id)}`,
+    { method: 'GET' },
+  )) as Record<string, unknown>
+  const nested =
+    raw.recipe && typeof raw.recipe === 'object'
+      ? (raw.recipe as Record<string, unknown>)
+      : {}
+  return mapRecipe({
+    id,
+    ...raw,
+    ...nested,
+    video_url: raw.videoUrl ?? raw.video_url ?? nested.video_url,
   })
-  return mapRecipe(raw)
 }
 
 export async function submitAnswer(

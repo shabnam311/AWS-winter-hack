@@ -130,6 +130,8 @@ def delete(rid):
 
 def route(event):
     method = event["requestContext"]["http"]["method"]
+    if method == "OPTIONS":
+        return {"statusCode": 204, "body": ""}
     path = event["rawPath"].strip("/").split("/")
     try:
         body = json.loads(event.get("body") or "{}")

@@ -81,7 +81,13 @@ export function UploadPage() {
 
     try {
       setStageLabel('Preparing recipe notebook…')
-      const created = await createRecipe()
+      const totalSec = Math.min(Math.floor(durationSec ?? 0), MAX_DURATION_SECONDS)
+      const frameSeconds: number[] = []
+      for (let s = 0; s <= totalSec && frameSeconds.length < 300; s += 2) {
+        frameSeconds.push(s)
+      }
+      if (frameSeconds.length === 0) frameSeconds.push(0)
+      const created = await createRecipe(frameSeconds, consentChecked)
 
       setStageLabel('Uploading cooking video…')
       await uploadVideo(created.upload_url, file, (pct) => {
