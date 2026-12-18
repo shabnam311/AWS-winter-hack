@@ -1,0 +1,15 @@
+version = 0.1
+
+[default.deploy.parameters]
+stack_name = "andaaz-se"
+resolve_s3 = true
+s3_prefix = "andaaz-se"
+region = "ap-south-1"
+confirm_changeset = true
+capabilities = "CAPABILITY_IAM"
+disable_rollback = true
+parameter_overrides = "WebOrigin=\"https://aws-winter-hack.amplify.app\" ModelId=\"global.amazon.nova-2-lite-v1:0\" DailyUploadLimit=\"50\" AlertEmail=\"shabnam.offl@gmail.com\""
+image_repositories = []
+
+[default.global.parameters]
+region = "ap-south-1"
