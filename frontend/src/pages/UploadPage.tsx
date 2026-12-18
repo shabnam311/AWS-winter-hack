@@ -170,6 +170,17 @@ export function UploadPage() {
         <form onSubmit={handleSubmit} className="mt-6 space-y-6">
           {/* Dropzone >= 160px tall */}
           <div>
+            <input
+              ref={fileInputRef}
+              id={inputId}
+              type="file"
+              accept="video/*"
+              className="peer sr-only"
+              onChange={(e) => {
+                const picked = e.target.files?.[0] ?? null
+                void handleSelectedFile(picked)
+              }}
+            />
             <label
               htmlFor={inputId}
               onDragOver={(e) => {
@@ -183,7 +194,7 @@ export function UploadPage() {
                 const dropped = e.dataTransfer.files?.[0] ?? null
                 void handleSelectedFile(dropped)
               }}
-              className={`flex min-h-44 cursor-pointer flex-col items-center justify-center rounded-card border-2 border-dashed px-6 py-8 text-center transition-colors ${
+              className={`flex min-h-44 cursor-pointer flex-col items-center justify-center rounded-card border-2 border-dashed px-6 py-8 text-center transition-colors peer-focus-visible:outline-3 peer-focus-visible:outline-gajar peer-focus-visible:outline-offset-2 ${
                 isDragging
                   ? 'border-gajar bg-gajar-soft/40'
                   : 'border-rule bg-paper hover:border-gajar hover:bg-paper-warm'
@@ -217,17 +228,6 @@ export function UploadPage() {
                 </span>
               )}
             </label>
-            <input
-              ref={fileInputRef}
-              id={inputId}
-              type="file"
-              accept="video/*"
-              className="sr-only"
-              onChange={(e) => {
-                const picked = e.target.files?.[0] ?? null
-                void handleSelectedFile(picked)
-              }}
-            />
 
             {isTooLong && durationSec !== null && (
               <div

@@ -60,6 +60,60 @@ export async function readVideoDuration(file: File): Promise<number> {
   }
 }
 
+export async function captureFrameAt(
+  videoUrl: string,
+  timeSeconds: number,
+  width = 480,
+): Promise<string | null> {
+  if (!videoUrl) return null
+  const video = document.createElement('video')
+  video.crossOrigin = 'anonymous'
+  video.preload = 'metadata'
+  video.muted = true
+  video.playsInline = true
+
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const cleanup = () => {
+        video.removeEventListener('loadeddata', onLoaded)
+        video.removeEventListener('error', onError)
+      }
+      const onLoaded = () => {
+        cleanup()
+        resolve()
+      }
+      const onError = () => {
+        cleanup()
+        reject(new Error('Failed to load video'))
+      }
+      video.addEventListener('loadeddata', onLoaded, { once: true })
+      video.addEventListener('error', onError, { once: true })
+      video.src = videoUrl
+    })
+
+    if (video.videoWidth <= 0 || video.videoHeight <= 0) {
+      return null
+    }
+
+    const duration = Number.isFinite(video.duration) ? video.duration : timeSeconds
+    const clamped = Math.max(0, Math.min(timeSeconds, Math.max(0, duration - 0.1)))
+    await seekVideo(video, clamped)
+
+    const canvas = document.createElement('canvas')
+    canvas.width = width
+    canvas.height = Math.max(1, Math.round((video.videoHeight / video.videoWidth) * width))
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return null
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height)
+    return canvas.toDataURL('image/jpeg', 0.78)
+  } catch {
+    return null
+  } finally {
+    video.removeAttribute('src')
+    video.load()
+  }
+}
+
 export async function extractFrames(
   file: File,
   options: ExtractFramesOptions = {},

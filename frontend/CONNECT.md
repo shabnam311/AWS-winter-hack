@@ -8,10 +8,17 @@ Configure these in `.env.local` (local) and in **AWS Amplify Console → Hosting
 
 | Variable | Description | Example |
 |---|---|---|
+| `AMPLIFY_MONOREPO_APP_ROOT` | Amplify monorepo app root | `frontend` |
 | `VITE_USE_MOCK` | `"true"` for in-memory mock mode, `"false"` for live backend | `false` |
 | `VITE_API_BASE_URL` | Deployed API Gateway base URL (no trailing slash) | `https://xyz.execute-api.ap-south-1.amazonaws.com` |
 
-## 2. API Endpoints & Payloads
+## 2. Static Gallery Path (No Backend Required)
+
+- `public/recipes/index.json` — Array of up to 6 summary entries (`{ slug, title, cook, tags, duration_sec, thumb?, counts: { said, shown, not_said, answered }, verified?: { by }, video }`).
+- `public/recipes/{slug}.json` — Full `Recipe` JSON loaded directly when `#/r/{slug}` matches an entry in `index.json` (read-only, forced `READY`, no API call).
+- `public/recipes/_TEMPLATE.json` — Reference schema for adding static recipes.
+
+## 3. API Endpoints & Payloads
 
 ### `POST /recipes`
 Creates a new recipe record and returns presigned S3 upload URLs plus a browser-held edit key (saved in `localStorage` as `key:{id}`).
@@ -59,7 +66,28 @@ Polled every 3 seconds while `status` is not `"READY"` or `"FAILED"` (with expon
   "title": "Dadi's Winter Gajar Ka Halwa",
   "status": "READY",
   "error": null,
-  "video_url": "https://bucket.s3.ap-south-1.amazonaws.com/...",
+  "duration_sec": 392,
+  "cook": {
+    "name": "Dadi",
+    "relation": "Grandmother"
+  },
+  "prep_minutes": 15,
+  "cook_minutes": 35,
+  "servings": 4,
+  "verified": {
+    "by": "Family reviewer"
+  },
+  "is_sample": false,
+  "video": {
+    "kind": "file",
+    "url": "https://bucket.s3.ap-south-1.amazonaws.com/..."
+  },
+  "notes": [
+    {
+      "text": "Stir often once the milk thickens.",
+      "at": 115
+    }
+  ],
   "ingredients": [
     {
       "id": "ing-1",
@@ -89,8 +117,7 @@ Polled every 3 seconds while `status` is not `"READY"` or `"FAILED"` (with expon
       "quantity": null,
       "unit": null,
       "source": "unknown",
-      "her_words": "Thoda sa kesar upar se daal dena",
-      "at": 350
+      "her_words": "Thoda sa kesar upar se daal dena"
     }
   ],
   "steps": [
@@ -100,7 +127,10 @@ Polled every 3 seconds while `status` is not `"READY"` or `"FAILED"` (with expon
       "text_hi": "एक भारी कड़ाही में 1 लीटर दूध और 1 किलो कद्दूकस गाजर डालें।",
       "start": 14,
       "end": 72,
+      "ingredient_ids": ["ing-1"],
+      "frame_url": "https://bucket.s3.ap-south-1.amazonaws.com/steps/step-1.jpg?...",
       "checks": ["Milk covers carrots evenly"],
+      "checks_hi": ["दूध गाजर को बराबर ढक ले"],
       "timer_seconds": 900,
       "needs_review": false
     }
@@ -115,8 +145,16 @@ Polled every 3 seconds while `status` is not `"READY"` or `"FAILED"` (with expon
   ]
 }
 ```
-Allowed `status` values: `"UPLOADING" | "LISTENING" | "WRITING" | "LOOKING" | "READY" | "FAILED"`.  
-Allowed `source` values: `"said" | "shown" | "unknown"`.
+
+#### Field notes
+- `status`: `"UPLOADING" | "LISTENING" | "WRITING" | "LOOKING" | "PROCESSING" | "READY" | "FAILED"`. Any unknown status string maps to `"PROCESSING"` (`"Working on it"`).
+- `video`: `{ kind: "file", url: "..." }` or `{ kind: "youtube", id: "...", credit?: "..." }`. Legacy `video_url` string is still accepted by `mapper.ts` and normalized to `{ kind: "file", url }`.
+- `ingredients[].at`: optional (`number`). When omitted, no timestamp pill is rendered.
+- `ingredients[]`: display status is derived by `getDisplayStatus` (`corrected` -> `"Cook answered later"`, `quantity === null` -> `"Not said"`, `"shown"` -> `"Shown on video"`, `"said"` -> `"Said"`).
+- `steps[].ingredient_ids`: optional `string[]` referencing ingredient IDs used in that step.
+- `steps[].frame_url`: optional `string` thumbnail URL for the step.
+- `steps[].checks_hi`: optional `string[]` Hindi check cues (falls back to `checks` when absent).
+- `cook`, `prep_minutes`, `cook_minutes`, `servings`, `duration_sec`, `notes`, `verified`, `is_sample`: all optional on `Recipe`. `"Checked by {by}"` eyebrow renders only when `verified` is present; `"Sample data, not from a real video"` ribbon renders when `is_sample` is true or in mock mode.
 
 ---
 
@@ -155,7 +193,7 @@ Returns a playable audio URL (e.g. Amazon Polly presigned MP3) for Read Aloud in
 
 ---
 
-## 3. Required CORS Configuration
+## 4. Required CORS Configuration
 
 ### API Gateway (HTTP API) CORS
 - **AllowOrigins**: your Amplify domain (`https://main.<appId>.amplifyapp.com`) and `http://localhost:5173` during development
@@ -180,9 +218,9 @@ Required for direct browser video/frame uploads (`PUT`) and HTML5 `<video>` seek
 ]
 ```
 
-## 4. Flipping `VITE_USE_MOCK` to `false`
+## 5. Flipping `VITE_USE_MOCK` to `false`
 
 1. Verify API Gateway and S3 CORS rules above are deployed.
-2. Set `VITE_API_BASE_URL=https://<your-api-id>.execute-api.ap-south-1.amazonaws.com` and `VITE_USE_MOCK=false`.
+2. Set `AMPLIFY_MONOREPO_APP_ROOT=frontend`, `VITE_API_BASE_URL=https://<your-api-id>.execute-api.ap-south-1.amazonaws.com`, and `VITE_USE_MOCK=false`.
 3. Run `npm run build` (or trigger an Amplify redeploy—Amplify bakes `VITE_*` variables at build time).
 4. Test `/new` with a short 15-second MP4 and verify `/r/:id` transitions through `LISTENING → WRITING → LOOKING → READY` and video seeking works.

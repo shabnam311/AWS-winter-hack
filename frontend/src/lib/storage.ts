@@ -50,3 +50,30 @@ export function saveLanguage(lang: Language): void {
     // Ignore storage errors
   }
 }
+
+export function getIngredientTicks(recipeId: string): Record<string, boolean> {
+  try {
+    const raw = window.sessionStorage.getItem(`ticks:${recipeId}`)
+    if (!raw) return {}
+    const parsed = JSON.parse(raw) as unknown
+    if (!parsed || typeof parsed !== 'object') return {}
+    const out: Record<string, boolean> = {}
+    for (const [k, v] of Object.entries(parsed)) {
+      if (typeof v === 'boolean') out[k] = v
+    }
+    return out
+  } catch {
+    return {}
+  }
+}
+
+export function saveIngredientTicks(
+  recipeId: string,
+  ticks: Record<string, boolean>,
+): void {
+  try {
+    window.sessionStorage.setItem(`ticks:${recipeId}`, JSON.stringify(ticks))
+  } catch {
+    // Ignore storage errors
+  }
+}

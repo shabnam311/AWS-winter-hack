@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { formatTimestamp } from '../lib/format'
+import { scaleIngredient } from '../lib/scale'
+import { getDisplayStatus } from '../lib/status'
 import type { Ingredient, Question } from '../types'
 import { PlayIcon } from './Icons'
 import { StatusBadge } from './StatusBadge'
@@ -8,6 +10,9 @@ interface IngredientCardProps {
   ingredient: Ingredient
   linkedQuestion?: Question
   canEdit: boolean
+  checked: boolean
+  scale: number
+  onToggleChecked: (ingredientId: string) => void
   onSeek: (seconds: number, label: string) => void
   onSubmitAnswer: (questionId: string, value: string) => Promise<void>
 }
@@ -16,6 +21,9 @@ export function IngredientCard({
   ingredient,
   linkedQuestion,
   canEdit,
+  checked,
+  scale,
+  onToggleChecked,
   onSeek,
   onSubmitAnswer,
 }: IngredientCardProps) {
@@ -24,10 +32,10 @@ export function IngredientCard({
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
 
-  const originalMeasure =
-    ingredient.quantity !== null
-      ? [ingredient.quantity, ingredient.unit].filter(Boolean).join(' ')
-      : null
+  const displayStatus = getDisplayStatus(ingredient)
+  const { scaledText, originalText } = scaleIngredient(ingredient, scale)
+  const hasTimestamp =
+    typeof ingredient.at === 'number' && Number.isFinite(ingredient.at)
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -48,46 +56,68 @@ export function IngredientCard({
   }
 
   return (
-    <article className="rounded-card border border-rule bg-paper p-4 shadow-card transition-colors hover:border-ink/25">
+    <article
+      className={`rounded-card border p-4 shadow-card transition-colors ${
+        checked
+          ? 'border-said/50 bg-said-soft/45'
+          : 'border-rule bg-paper hover:border-ink/25'
+      }`}
+    >
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <StatusBadge source={ingredient.source} />
-            {ingredient.corrected && (
-              <span className="inline-flex items-center rounded-pill border border-gajar/40 bg-gajar-soft px-2.5 py-0.5 text-xs font-semibold text-ink">
-                Added later · {ingredient.corrected.by}
-              </span>
-            )}
-          </div>
+        <div className="flex min-w-0 flex-1 items-start gap-2.5">
+          <input
+            type="checkbox"
+            checked={checked}
+            onChange={() => onToggleChecked(ingredient.id)}
+            aria-label={`Mark ${ingredient.name} as ready`}
+            className="no-print mt-1 h-5 w-5 shrink-0 cursor-pointer accent-said"
+          />
 
-          <h3 className="mt-2 font-serif text-lg font-semibold text-ink">
-            {ingredient.name}
-          </h3>
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <StatusBadge status={displayStatus} />
+              {ingredient.corrected && (
+                <span className="inline-flex items-center rounded-pill border border-gajar/40 bg-gajar-soft px-2.5 py-0.5 text-xs font-semibold text-ink">
+                  Added later · {ingredient.corrected.by}
+                </span>
+              )}
+            </div>
+
+            <h3
+              className={`mt-2 font-serif text-lg font-semibold text-ink ${
+                checked ? 'line-through opacity-75' : ''
+              }`}
+            >
+              {ingredient.name}
+            </h3>
+          </div>
         </div>
 
-        <button
-          type="button"
-          onClick={() => onSeek(ingredient.at, ingredient.name)}
-          aria-label={`Jump video to ${formatTimestamp(ingredient.at)} for ${ingredient.name}`}
-          className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-pill border border-rule bg-paper-warm px-3 text-xs font-semibold text-ink transition-colors hover:border-gajar hover:bg-gajar-soft"
-        >
-          <PlayIcon className="h-3.5 w-3.5 text-gajar" />
-          <span>{formatTimestamp(ingredient.at)}</span>
-        </button>
+        {hasTimestamp && ingredient.at !== undefined && (
+          <button
+            type="button"
+            onClick={() => onSeek(ingredient.at!, ingredient.name)}
+            aria-label={`Jump video to ${formatTimestamp(ingredient.at)} for ${ingredient.name}`}
+            className="no-print inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-pill border border-rule bg-paper-warm px-3 text-xs font-semibold text-ink transition-colors hover:border-gajar hover:bg-gajar-soft"
+          >
+            <PlayIcon className="h-3.5 w-3.5 text-gajar" />
+            <span>{formatTimestamp(ingredient.at)}</span>
+          </button>
+        )}
       </div>
 
       {/* Quantity display — never show null as 0 or blank */}
-      <div className="mt-2 flex flex-wrap items-baseline gap-2.5">
+      <div className="mt-2 flex flex-wrap items-baseline gap-2.5 pl-7">
         {ingredient.corrected ? (
           <>
             <span className="text-sm text-ink-muted line-through">
-              {originalMeasure ?? 'Not said'}
+              {originalText ?? 'Not said'}
             </span>
             <span className="text-lg font-bold text-ink">
-              {ingredient.corrected.value}
+              {scaledText ?? ingredient.corrected.value}
             </span>
           </>
-        ) : ingredient.source === 'unknown' || originalMeasure === null ? (
+        ) : displayStatus === 'not_said' || scaledText === null ? (
           <div className="flex flex-wrap items-center gap-2.5">
             <span className="text-base font-semibold text-unknown">
               Not said
@@ -96,39 +126,49 @@ export function IngredientCard({
               <button
                 type="button"
                 onClick={() => setAskOpen((open) => !open)}
-                className="inline-flex min-h-9 items-center rounded-pill border border-gajar bg-gajar-soft px-3 text-xs font-semibold text-ink hover:bg-gajar hover:text-ink"
+                className="no-print inline-flex min-h-9 items-center rounded-pill border border-gajar bg-gajar-soft px-3 text-xs font-semibold text-ink hover:bg-gajar"
               >
                 {askOpen ? 'Close' : 'Ask the cook'}
               </button>
             )}
           </div>
         ) : (
-          <span className="text-lg font-bold text-ink">{originalMeasure}</span>
+          <span className="text-lg font-bold text-ink">{scaledText}</span>
         )}
       </div>
 
       {/* Exact cook words */}
       {ingredient.her_words && (
-        <blockquote className="mt-2.5 border-l-2 border-rule pl-3 text-sm italic leading-relaxed text-ink-muted">
+        <blockquote className="mt-2.5 ml-7 border-l-2 border-rule pl-3 text-sm italic leading-relaxed text-ink-muted">
           “{ingredient.her_words}”
         </blockquote>
       )}
 
       {/* Shown on video gesture frame */}
-      {ingredient.source === 'shown' && ingredient.gesture && (
-        <div className="mt-3 flex items-center gap-3 rounded-control border border-shown/25 bg-shown-soft p-2.5">
-          <button
-            type="button"
-            onClick={() => onSeek(ingredient.at, ingredient.name)}
-            className="shrink-0 overflow-hidden rounded-control border border-shown/30 bg-paper"
-            aria-label={`Play video proof for ${ingredient.name} at ${formatTimestamp(ingredient.at)}`}
-          >
-            <img
-              src={ingredient.gesture.url}
-              alt={ingredient.gesture.note}
-              className="h-16 w-24 object-cover"
-            />
-          </button>
+      {displayStatus === 'shown' && ingredient.gesture && (
+        <div className="mt-3 ml-7 flex items-center gap-3 rounded-control border border-shown/25 bg-shown-soft p-2.5">
+          {hasTimestamp && ingredient.at !== undefined ? (
+            <button
+              type="button"
+              onClick={() => onSeek(ingredient.at!, ingredient.name)}
+              className="shrink-0 overflow-hidden rounded-control border border-shown/30 bg-paper"
+              aria-label={`Play video proof for ${ingredient.name} at ${formatTimestamp(ingredient.at)}`}
+            >
+              <img
+                src={ingredient.gesture.url}
+                alt={ingredient.gesture.note}
+                className="h-16 w-24 object-cover"
+              />
+            </button>
+          ) : (
+            <div className="shrink-0 overflow-hidden rounded-control border border-shown/30 bg-paper">
+              <img
+                src={ingredient.gesture.url}
+                alt={ingredient.gesture.note}
+                className="h-16 w-24 object-cover"
+              />
+            </div>
+          )}
           <p className="text-xs leading-relaxed text-ink">
             {ingredient.gesture.note}
           </p>
@@ -139,7 +179,7 @@ export function IngredientCard({
       {askOpen && linkedQuestion && (
         <form
           onSubmit={handleSave}
-          className="mt-3 rounded-control border border-rule bg-cream p-3"
+          className="no-print mt-3 ml-7 rounded-control border border-rule bg-cream p-3"
         >
           <p className="text-sm font-medium text-ink">{linkedQuestion.text}</p>
           {canEdit ? (

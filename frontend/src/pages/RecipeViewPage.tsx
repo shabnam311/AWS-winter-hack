@@ -1,10 +1,19 @@
 import { useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
-import { deleteRecipe, submitAnswer } from '../api/client'
-import { getEditKey, getStoredLanguage, saveLanguage } from '../lib/storage'
-import type { Language, Recipe, Source } from '../types'
+import { USE_MOCK, deleteRecipe, submitAnswer } from '../api/client'
+import { formatDurationVerbose, formatTimestamp } from '../lib/format'
+import { scaleIngredient } from '../lib/scale'
+import { getDisplayStatus } from '../lib/status'
+import {
+  getEditKey,
+  getIngredientTicks,
+  getStoredLanguage,
+  saveIngredientTicks,
+  saveLanguage,
+} from '../lib/storage'
+import type { DisplayStatus, Language, Recipe } from '../types'
 import { ConfirmModal } from '../components/ConfirmModal'
-import { PotIcon } from '../components/Icons'
+import { PlayIcon, PotIcon } from '../components/Icons'
 import { IngredientCard } from '../components/IngredientCard'
 import { LanguageToggle } from '../components/LanguageToggle'
 import { Layout } from '../components/Layout'
@@ -18,6 +27,8 @@ interface RecipeViewPageProps {
   onRecipeUpdated: () => Promise<void>
 }
 
+const SCALE_OPTIONS = [1, 2, 3] as const
+
 export function RecipeViewPage({
   recipe,
   onRecipeUpdated,
@@ -25,11 +36,17 @@ export function RecipeViewPage({
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
   const videoPlayerRef = useRef<VideoPlayerHandle | null>(null)
+  const stepsSectionRef = useRef<HTMLElement | null>(null)
 
   const [storedLanguage, setStoredLanguage] = useState<Language>(() =>
     getStoredLanguage(),
   )
-  const [sourceFilter, setSourceFilter] = useState<Source | null>(null)
+  const [sourceFilter, setSourceFilter] = useState<DisplayStatus | null>(null)
+  const [scale, setScale] = useState<number>(1)
+  const [ticks, setTicks] = useState<Record<string, boolean>>(() =>
+    getIngredientTicks(recipe.id),
+  )
+  const [shareStatus, setShareStatus] = useState<string | null>(null)
   const [deleteOpen, setDeleteOpen] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const [deleteError, setDeleteError] = useState<string | null>(null)
@@ -53,8 +70,29 @@ export function RecipeViewPage({
 
   const filteredIngredients = useMemo(() => {
     if (!sourceFilter) return recipe.ingredients
-    return recipe.ingredients.filter((item) => item.source === sourceFilter)
+    return recipe.ingredients.filter(
+      (item) => getDisplayStatus(item) === sourceFilter,
+    )
   }, [recipe.ingredients, sourceFilter])
+
+  const scaleStats = useMemo(() => {
+    let scaled = 0
+    for (const ing of recipe.ingredients) {
+      if (scaleIngredient(ing, scale).wasScaled) {
+        scaled += 1
+      }
+    }
+    return { scaled, total: recipe.ingredients.length }
+  }, [recipe.ingredients, scale])
+
+  const videoDurationSec = useMemo(() => {
+    if (recipe.duration_sec !== undefined && recipe.duration_sec > 0) {
+      return recipe.duration_sec
+    }
+    if (recipe.steps.length === 0) return null
+    const maxEnd = Math.max(...recipe.steps.map((s) => s.end))
+    return maxEnd > 0 ? maxEnd : null
+  }, [recipe.duration_sec, recipe.steps])
 
   const handleLanguageChange = (next: Language) => {
     setStoredLanguage(next)
@@ -66,8 +104,44 @@ export function RecipeViewPage({
     }
   }
 
+  const handleToggleTick = (ingredientId: string) => {
+    setTicks((prev) => {
+      const next = { ...prev, [ingredientId]: !prev[ingredientId] }
+      saveIngredientTicks(recipe.id, next)
+      return next
+    })
+  }
+
   const handleSeek = (seconds: number, _label: string) => {
     videoPlayerRef.current?.seekTo(seconds)
+  }
+
+  const handleJumpToSteps = () => {
+    stepsSectionRef.current?.scrollIntoView({ behavior: 'smooth' })
+  }
+
+  const handleShare = async () => {
+    const shareUrl = window.location.href
+    try {
+      if (navigator.share) {
+        await navigator.share({
+          title: recipe.title,
+          url: shareUrl,
+        })
+        return
+      }
+    } catch {
+      // Fall through to clipboard copy if user dismissed or share unavailable
+    }
+
+    try {
+      await navigator.clipboard.writeText(shareUrl)
+      setShareStatus('Link copied')
+      window.setTimeout(() => setShareStatus(null), 2400)
+    } catch {
+      setShareStatus('Copy the address bar URL to share')
+      window.setTimeout(() => setShareStatus(null), 3000)
+    }
   }
 
   const handleSubmitAnswer = async (questionId: string, value: string) => {
@@ -90,25 +164,53 @@ export function RecipeViewPage({
     }
   }
 
+  const showSampleBanner =
+    recipe.is_sample === true || (USE_MOCK && recipe.is_sample !== false)
+
   return (
     <Layout>
+      {showSampleBanner && (
+        <div
+          role="note"
+          className="no-print border-b border-amber-border bg-amber-surface px-4 py-2 text-center text-xs font-semibold text-ink"
+        >
+          Sample data, not from a real video
+        </div>
+      )}
+
       <div className="mx-auto max-w-6xl px-4 py-6 sm:py-8">
         {/* Title & top action bar */}
-        <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-widest text-gajar">
-              Verified Kitchen Recipe
-            </p>
+            {recipe.verified && (
+              <p className="text-xs font-semibold uppercase tracking-widest text-said">
+                Checked by {recipe.verified.by}
+              </p>
+            )}
             <h1 className="mt-1 font-serif text-3xl font-bold tracking-tight text-ink sm:text-4xl">
               {recipe.title}
             </h1>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="no-print flex flex-wrap items-center gap-2.5">
             <LanguageToggle
               language={language}
               onChange={handleLanguageChange}
             />
+            <button
+              type="button"
+              onClick={handleJumpToSteps}
+              className="inline-flex min-h-12 items-center rounded-pill border border-rule bg-paper px-4 text-sm font-semibold text-ink hover:bg-paper-warm"
+            >
+              Jump to steps
+            </button>
+            <button
+              type="button"
+              onClick={() => void handleShare()}
+              className="inline-flex min-h-12 items-center rounded-pill border border-rule bg-paper px-4 text-sm font-semibold text-ink hover:bg-paper-warm"
+            >
+              {shareStatus ?? 'Share'}
+            </button>
             <Link
               to={`/r/${recipe.id}/cook`}
               className="inline-flex min-h-12 items-center gap-2 rounded-pill bg-gajar px-5 text-base font-semibold text-ink shadow-card transition-colors hover:bg-gajar-hover"
@@ -119,14 +221,59 @@ export function RecipeViewPage({
           </div>
         </div>
 
+        {/* Header Info Strip */}
+        <section
+          aria-label="Recipe details"
+          className="mb-6 flex flex-wrap items-center gap-x-5 gap-y-2 rounded-card border border-rule bg-paper-warm px-4 py-3 text-sm text-ink"
+        >
+          {recipe.cook && (
+            <span>
+              <strong className="font-semibold">Cook:</strong> {recipe.cook.name}
+              {recipe.cook.relation ? ` (${recipe.cook.relation})` : ''}
+            </span>
+          )}
+          {videoDurationSec !== null && (
+            <span>
+              <strong className="font-semibold">Video:</strong>{' '}
+              {formatDurationVerbose(videoDurationSec)}
+            </span>
+          )}
+          <span>
+            <strong className="font-semibold">Ingredients:</strong>{' '}
+            {recipe.ingredients.length}
+          </span>
+          <span>
+            <strong className="font-semibold">Language:</strong>{' '}
+            {language === 'hi' ? 'हिन्दी' : 'English'}
+          </span>
+          {recipe.prep_minutes !== undefined && (
+            <span>
+              <strong className="font-semibold">Prep:</strong>{' '}
+              {recipe.prep_minutes} min
+            </span>
+          )}
+          {recipe.cook_minutes !== undefined && (
+            <span>
+              <strong className="font-semibold">Cook:</strong>{' '}
+              {recipe.cook_minutes} min
+            </span>
+          )}
+          {recipe.servings !== undefined && (
+            <span>
+              <strong className="font-semibold">Servings:</strong>{' '}
+              {recipe.servings}
+            </span>
+          )}
+        </section>
+
         {/* Two-column layout on desktop, sticky top video on mobile */}
         <div className="grid gap-8 lg:grid-cols-12">
           {/* Left / Top Sticky Video Column */}
-          <div className="sticky top-0 z-20 -mx-4 bg-cream/95 px-4 pb-3 pt-2 lg:static lg:col-span-5 lg:mx-0 lg:bg-transparent lg:p-0">
+          <div className="no-print sticky top-0 z-20 -mx-4 bg-cream/95 px-4 pb-3 pt-2 lg:static lg:col-span-5 lg:mx-0 lg:bg-transparent lg:p-0">
             <div className="lg:sticky lg:top-6">
               <VideoPlayer
                 ref={videoPlayerRef}
-                src={recipe.video_url}
+                video={recipe.video}
                 title={recipe.title}
               />
               <p className="mt-2.5 hidden text-xs text-ink-muted lg:block">
@@ -136,7 +283,7 @@ export function RecipeViewPage({
             </div>
           </div>
 
-          {/* Right Column: Trust Bar, Ingredients, Steps, Questions */}
+          {/* Right Column: Trust Bar, Ingredients, Steps, Notes, Questions */}
           <div className="space-y-8 lg:col-span-7">
             <TrustSummaryBar
               ingredients={recipe.ingredients}
@@ -146,17 +293,52 @@ export function RecipeViewPage({
 
             {/* Ingredients */}
             <section aria-labelledby="ingredients-heading" className="space-y-4">
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h2
-                  id="ingredients-heading"
-                  className="font-serif text-2xl font-semibold text-ink"
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2
+                    id="ingredients-heading"
+                    className="font-serif text-2xl font-semibold text-ink"
+                  >
+                    Ingredients ({filteredIngredients.length})
+                  </h2>
+                  <p className="text-xs text-ink-muted">
+                    Exact words preserved · check off as you gather
+                  </p>
+                </div>
+
+                {/* Honest 1x / 2x / 3x Scaler */}
+                <div
+                  role="group"
+                  aria-label="Scale recipe amounts"
+                  className="no-print inline-flex items-center rounded-pill border border-rule bg-paper p-1 shadow-card"
                 >
-                  Ingredients ({filteredIngredients.length})
-                </h2>
-                <span className="text-xs text-ink-muted">
-                  Exact words preserved · tap timestamp to verify
-                </span>
+                  {SCALE_OPTIONS.map((opt) => (
+                    <button
+                      key={opt}
+                      type="button"
+                      onClick={() => setScale(opt)}
+                      aria-pressed={scale === opt}
+                      className={`min-h-9 rounded-pill px-3 text-xs font-semibold transition-colors ${
+                        scale === opt
+                          ? 'bg-ink text-cream'
+                          : 'text-ink-muted hover:text-ink'
+                      }`}
+                    >
+                      {opt}x
+                    </button>
+                  ))}
+                </div>
               </div>
+
+              {scale > 1 && (
+                <p
+                  role="status"
+                  className="rounded-control border border-rule bg-paper-warm px-3.5 py-2 text-xs font-medium text-ink"
+                >
+                  Scaled {scaleStats.scaled} of {scaleStats.total} amounts; the
+                  rest stay as the cook gave them.
+                </p>
+              )}
 
               {filteredIngredients.length === 0 ? (
                 <div className="rounded-card border border-rule bg-paper p-6 text-center text-sm text-ink-muted">
@@ -177,6 +359,9 @@ export function RecipeViewPage({
                       ingredient={ingredient}
                       linkedQuestion={questionByIngredient.get(ingredient.id)}
                       canEdit={canEdit}
+                      checked={Boolean(ticks[ingredient.id])}
+                      scale={scale}
+                      onToggleChecked={handleToggleTick}
                       onSeek={handleSeek}
                       onSubmitAnswer={handleSubmitAnswer}
                     />
@@ -186,7 +371,11 @@ export function RecipeViewPage({
             </section>
 
             {/* Steps */}
-            <section aria-labelledby="steps-heading" className="space-y-4">
+            <section
+              ref={stepsSectionRef}
+              aria-labelledby="steps-heading"
+              className="space-y-4"
+            >
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <h2
                   id="steps-heading"
@@ -211,6 +400,9 @@ export function RecipeViewPage({
                       step={step}
                       index={index}
                       language={language}
+                      ingredients={recipe.ingredients}
+                      video={recipe.video}
+                      scale={scale}
                       onSeek={handleSeek}
                     />
                   ))}
@@ -218,16 +410,52 @@ export function RecipeViewPage({
               )}
             </section>
 
+            {/* Optional Cook's notes */}
+            {recipe.notes && recipe.notes.length > 0 && (
+              <section aria-labelledby="notes-heading" className="space-y-3">
+                <h2
+                  id="notes-heading"
+                  className="font-serif text-2xl font-semibold text-ink"
+                >
+                  Cook’s notes
+                </h2>
+                <ul className="space-y-2.5">
+                  {recipe.notes.map((note, idx) => (
+                    <li
+                      key={idx}
+                      className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-rule bg-paper p-4 shadow-card"
+                    >
+                      <p className="flex-1 text-sm leading-relaxed text-ink">
+                        {note.text}
+                      </p>
+                      {note.at !== undefined && (
+                        <button
+                          type="button"
+                          onClick={() => handleSeek(note.at!, 'Cook note')}
+                          className="no-print inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-pill border border-rule bg-paper-warm px-3 text-xs font-semibold text-ink hover:border-gajar hover:bg-gajar-soft"
+                        >
+                          <PlayIcon className="h-3.5 w-3.5 text-gajar" />
+                          <span>{formatTimestamp(note.at)}</span>
+                        </button>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
             {/* Questions */}
-            <QuestionsSection
-              questions={recipe.questions}
-              canEdit={canEdit}
-              onSubmitAnswer={handleSubmitAnswer}
-            />
+            <div className="no-print">
+              <QuestionsSection
+                questions={recipe.questions}
+                canEdit={canEdit}
+                onSubmitAnswer={handleSubmitAnswer}
+              />
+            </div>
 
             {/* Edit-access footer */}
             {canEdit && (
-              <footer className="rounded-card border border-rule bg-paper-warm p-4">
+              <footer className="no-print rounded-card border border-rule bg-paper-warm p-4">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <div className="text-xs leading-relaxed text-ink-muted">
                     <p className="font-semibold text-ink">

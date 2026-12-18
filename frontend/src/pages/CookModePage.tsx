@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
-import { getStepSpeech } from '../api/client'
+import { USE_MOCK, getStepSpeech } from '../api/client'
 import {
   formatCountdown,
   formatDurationVerbose,
   formatTimestamp,
 } from '../lib/format'
+import { DISPLAY_STATUS_META, getDisplayStatus } from '../lib/status'
 import { getStoredLanguage, saveLanguage } from '../lib/storage'
 import { useRecipePolling } from '../lib/useRecipePolling'
-import type { Language } from '../types'
+import type { Ingredient, Language } from '../types'
 import {
   ArrowLeftIcon,
   ArrowRightIcon,
@@ -19,6 +20,7 @@ import {
 } from '../components/Icons'
 import { LanguageToggle } from '../components/LanguageToggle'
 import { RecipeSkeleton } from '../components/RecipeSkeleton'
+import { VideoPlayer, type VideoPlayerHandle } from '../components/VideoPlayer'
 
 interface ActiveTimer {
   stepLabel: string
@@ -42,15 +44,13 @@ export function CookModePage() {
   const [activeTimer, setActiveTimer] = useState<ActiveTimer | null>(null)
   const [wakeLockActive, setWakeLockActive] = useState(false)
 
-  // Audio playback states
+  // Audio / video playback states
   const [hearingCook, setHearingCook] = useState(false)
-  const [cookVideoMissing, setCookVideoMissing] = useState(false)
   const [readingAloud, setReadingAloud] = useState(false)
   const [audioNotice, setAudioNotice] = useState<string | null>(null)
 
-  const cookVideoRef = useRef<HTMLVideoElement | null>(null)
+  const videoPlayerRef = useRef<VideoPlayerHandle | null>(null)
   const pollyAudioRef = useRef<HTMLAudioElement | null>(null)
-  const simClipTimerRef = useRef<number | null>(null)
 
   // Screen Wake Lock API where supported
   useEffect(() => {
@@ -110,13 +110,7 @@ export function CookModePage() {
   }, [timerRunning])
 
   const stopAllAudio = () => {
-    if (cookVideoRef.current) {
-      cookVideoRef.current.pause()
-    }
-    if (simClipTimerRef.current !== null) {
-      window.clearTimeout(simClipTimerRef.current)
-      simClipTimerRef.current = null
-    }
+    videoPlayerRef.current?.pause()
     if (pollyAudioRef.current) {
       pollyAudioRef.current.pause()
       pollyAudioRef.current = null
@@ -131,7 +125,13 @@ export function CookModePage() {
 
   useEffect(() => {
     return () => {
-      stopAllAudio()
+      if (pollyAudioRef.current) {
+        pollyAudioRef.current.pause()
+        pollyAudioRef.current = null
+      }
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel()
+      }
     }
   }, [])
 
@@ -178,12 +178,24 @@ export function CookModePage() {
   const step = recipe.steps[safeIndex]
   const totalSteps = recipe.steps.length
   const stepText = language === 'hi' ? step.text_hi : step.text_en
+  const checksList =
+    language === 'hi' && step.checks_hi && step.checks_hi.length > 0
+      ? step.checks_hi
+      : step.checks
   const checksState =
-    checkedByStep[step.id] ?? step.checks.map(() => false)
+    checkedByStep[step.id] ?? checksList.map(() => false)
+
+  const stepIngredients = (step.ingredient_ids ?? [])
+    .map((ingId) => recipe.ingredients.find((ing) => ing.id === ingId))
+    .filter((ing): ing is Ingredient => Boolean(ing))
+
+  const hasNotSaidAmount = stepIngredients.some(
+    (ing) => getDisplayStatus(ing) === 'not_said',
+  )
 
   const toggleCheck = (checkIdx: number) => {
     setCheckedByStep((prev) => {
-      const current = prev[step.id] ?? step.checks.map(() => false)
+      const current = prev[step.id] ?? checksList.map(() => false)
       const next = current.map((val, idx) => (idx === checkIdx ? !val : val))
       return { ...prev, [step.id]: next }
     })
@@ -196,42 +208,7 @@ export function CookModePage() {
     }
     stopAllAudio()
     setHearingCook(true)
-
-    if (cookVideoMissing || !cookVideoRef.current || !recipe.video_url) {
-      setAudioNotice(
-        `Playing clip ${formatTimestamp(step.start)} – ${formatTimestamp(step.end)} (sample video missing — simulated)`,
-      )
-      const durationMs = Math.min(
-        8000,
-        Math.max(2500, (step.end - step.start) * 1000),
-      )
-      simClipTimerRef.current = window.setTimeout(() => {
-        setHearingCook(false)
-        setAudioNotice(null)
-      }, durationMs)
-      return
-    }
-
-    const video = cookVideoRef.current
-    const startClip = () => {
-      try {
-        video.currentTime = step.start
-      } catch {
-        // Ignore before seekable
-      }
-      const p = video.play()
-      if (p && typeof p.catch === 'function') {
-        p.catch(() => {
-          setAudioNotice('Tap play on the clip if browser blocked audio.')
-        })
-      }
-    }
-
-    if (video.readyState >= 1) {
-      startClip()
-    } else {
-      video.addEventListener('loadedmetadata', startClip, { once: true })
-    }
+    videoPlayerRef.current?.playSegment(step.start, step.end)
   }
 
   const handleReadAloud = async () => {
@@ -287,26 +264,18 @@ export function CookModePage() {
     })
   }
 
+  const showSampleBanner =
+    recipe.is_sample === true || (USE_MOCK && recipe.is_sample !== false)
+
   return (
     <div className="min-h-screen bg-cream text-ink flex flex-col pb-28">
-      {/* Hidden/compact video element for Hear the Cook clip playback */}
-      {recipe.video_url && (
-        <video
-          ref={cookVideoRef}
-          src={recipe.video_url}
-          preload="metadata"
-          playsInline
-          className="sr-only"
-          onError={() => setCookVideoMissing(true)}
-          onTimeUpdate={(e) => {
-            const v = e.currentTarget
-            if (hearingCook && step.end > step.start && v.currentTime >= step.end) {
-              v.pause()
-              setHearingCook(false)
-            }
-          }}
-          onEnded={() => setHearingCook(false)}
-        />
+      {showSampleBanner && (
+        <div
+          role="note"
+          className="border-b border-amber-border bg-amber-surface px-4 py-2 text-center text-xs font-semibold text-ink"
+        >
+          Sample data, not from a real video
+        </div>
       )}
 
       {/* Persistent Kitchen Timer Bar */}
@@ -341,7 +310,7 @@ export function CookModePage() {
                       prev ? { ...prev, running: !prev.running } : prev,
                     )
                   }
-                  className="min-h-10 rounded-pill border border-current/30 px-3.5 text-xs font-semibold"
+                  className="min-h-14 rounded-pill border border-current/30 px-4 text-sm font-semibold"
                 >
                   {activeTimer.running ? 'Pause' : 'Resume'}
                 </button>
@@ -349,7 +318,7 @@ export function CookModePage() {
               <button
                 type="button"
                 onClick={() => setActiveTimer(null)}
-                className="min-h-10 rounded-pill border border-current/30 px-3.5 text-xs font-semibold"
+                className="min-h-14 rounded-pill border border-current/30 px-4 text-sm font-semibold"
               >
                 Dismiss
               </button>
@@ -394,10 +363,7 @@ export function CookModePage() {
           <p className="mt-1 text-sm text-ink-muted">{recipe.title}</p>
 
           {/* Progress dots */}
-          <div
-            aria-hidden="true"
-            className="mt-4 flex gap-1.5"
-          >
+          <div aria-hidden="true" className="mt-4 flex gap-1.5">
             {recipe.steps.map((s, idx) => (
               <div
                 key={s.id}
@@ -408,14 +374,63 @@ export function CookModePage() {
             ))}
           </div>
 
-          {/* Step Instruction (20-24px body text) */}
+          {/* Always-visible Mini Player (shared VideoPlayer adapter) */}
+          <div className="mt-5 max-w-md">
+            <VideoPlayer
+              ref={videoPlayerRef}
+              video={recipe.video}
+              title={recipe.title}
+              compact
+              onSegmentEnd={() => setHearingCook(false)}
+            />
+          </div>
+
+          {hasNotSaidAmount && (
+            <p className="mt-4 inline-flex items-center rounded-pill bg-unknown-soft px-3.5 py-1.5 text-sm font-semibold text-unknown">
+              Amount not said by the cook
+            </p>
+          )}
+
+          {/* Step Instruction (cook body token) */}
           <p
-            className={`mt-6 text-[21px] leading-relaxed font-medium text-ink sm:text-[24px] ${
+            className={`mt-5 text-cook-body leading-relaxed font-medium text-ink ${
               language === 'hi' ? 'font-hindi' : ''
             }`}
           >
             {stepText}
           </p>
+
+          {stepIngredients.length > 0 && (
+            <div className="mt-5">
+              <p className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
+                Amounts in this step
+              </p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {stepIngredients.map((ing) => {
+                  const st = getDisplayStatus(ing)
+                  const meta = DISPLAY_STATUS_META[st]
+                  const amt = ing.corrected
+                    ? ing.corrected.value
+                    : ing.quantity !== null
+                      ? [ing.quantity, ing.unit].filter(Boolean).join(' ')
+                      : 'Not said'
+                  return (
+                    <span
+                      key={ing.id}
+                      className={`inline-flex items-center gap-1.5 rounded-pill border px-3 py-1.5 text-sm font-medium ${meta.chipClass}`}
+                    >
+                      <span
+                        aria-hidden="true"
+                        className={`h-2.5 w-2.5 rounded-pill ${meta.barClass}`}
+                      />
+                      <span>{ing.name}:</span>
+                      <strong className="font-semibold">{amt}</strong>
+                    </span>
+                  )
+                })}
+              </div>
+            </div>
+          )}
 
           {/* Dual Audio Controls: Hear the Cook prominent over Read Aloud */}
           <div className="mt-7 flex flex-col gap-3 sm:flex-row">
@@ -431,7 +446,7 @@ export function CookModePage() {
               <PlayIcon className="h-5 w-5" />
               <span>
                 {hearingCook
-                  ? 'Stop Cook Audio'
+                  ? 'Stop Cook Clip'
                   : `Hear the Cook (${formatTimestamp(step.start)}–${formatTimestamp(step.end)})`}
               </span>
             </button>
@@ -476,7 +491,7 @@ export function CookModePage() {
           )}
 
           {/* Knuckle-friendly Done-Check Cards (>= 56px tall) */}
-          {step.checks.length > 0 && (
+          {checksList.length > 0 && (
             <section aria-labelledby="checks-heading" className="mt-8">
               <h2
                 id="checks-heading"
@@ -485,7 +500,7 @@ export function CookModePage() {
                 How to know it’s ready (tap to check off)
               </h2>
               <div className="mt-3 space-y-3">
-                {step.checks.map((checkText, idx) => {
+                {checksList.map((checkText, idx) => {
                   const checked = Boolean(checksState[idx])
                   return (
                     <button

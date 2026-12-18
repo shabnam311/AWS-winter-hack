@@ -2,11 +2,13 @@ import { getEditKey, saveEditKey } from '../lib/storage'
 import type {
   AnswerPayload,
   CreateRecipeResponse,
+  GalleryRecipeSummary,
   Recipe,
   SpeechResponse,
 } from '../types'
 import {
   mapCreateRecipeResponse,
+  mapGalleryIndex,
   mapRecipe,
   mapSpeechResponse,
 } from './mapper'
@@ -149,7 +151,50 @@ export async function startProcessing(id: string): Promise<void> {
   })
 }
 
+let galleryCache: GalleryRecipeSummary[] | null = null
+
+export async function listGalleryRecipes(): Promise<GalleryRecipeSummary[]> {
+  if (galleryCache) {
+    return galleryCache
+  }
+  try {
+    const response = await fetch('/recipes/index.json', { method: 'GET' })
+    if (!response.ok) {
+      return []
+    }
+    const raw = (await response.json()) as unknown
+    const mapped = mapGalleryIndex(raw)
+    galleryCache = mapped
+    return mapped
+  } catch {
+    return []
+  }
+}
+
 export async function getRecipe(id: string): Promise<Recipe> {
+  const gallery = await listGalleryRecipes()
+  const galleryMatch = gallery.find((item) => item.slug === id)
+  if (galleryMatch) {
+    const response = await fetch(
+      `/recipes/${encodeURIComponent(galleryMatch.slug)}.json`,
+      { method: 'GET' },
+    )
+    if (!response.ok) {
+      throw new ApiError(
+        `Could not load gallery recipe (${response.status})`,
+        response.status,
+      )
+    }
+    const raw = (await response.json()) as unknown
+    const mapped = mapRecipe(raw)
+    return {
+      ...mapped,
+      id: galleryMatch.slug,
+      status: 'READY',
+      is_sample: false,
+    }
+  }
+
   if (USE_MOCK) {
     return mockGetRecipe(id)
   }

@@ -11,7 +11,7 @@ interface ProcessingPageProps {
 }
 
 interface StepStage {
-  status: Exclude<Status, 'READY' | 'FAILED'>
+  status: Exclude<Status, 'READY' | 'FAILED' | 'PROCESSING'>
   label: string
   detail: string
 }
@@ -44,6 +44,7 @@ const STAGE_INDEX: Record<Status, number> = {
   LISTENING: 1,
   WRITING: 2,
   LOOKING: 3,
+  PROCESSING: -1,
   READY: 4,
   FAILED: -1,
 }
@@ -133,6 +134,22 @@ export function ProcessingPage({
               >
                 {retrying ? 'Starting again…' : 'Try Again'}
               </button>
+            </div>
+          ) : recipe.status === 'PROCESSING' ? (
+            <div className="mt-6 rounded-card border border-rule bg-paper-warm p-5">
+              <div className="flex items-center gap-3">
+                <span
+                  aria-hidden="true"
+                  className="h-3.5 w-3.5 shrink-0 rounded-pill bg-gajar animate-pulse"
+                />
+                <p className="font-serif text-xl font-semibold text-ink">
+                  Working on it
+                </p>
+              </div>
+              <p className="mt-2 text-sm text-ink-muted">
+                Usually takes 1–2 minutes. Checking the video and building your
+                recipe now.
+              </p>
             </div>
           ) : (
             <>

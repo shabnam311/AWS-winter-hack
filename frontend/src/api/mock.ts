@@ -6,7 +6,8 @@ const SAMPLE_RECIPE: Recipe = {
   id: 'sample',
   title: "Dadi's Winter Gajar Ka Halwa",
   status: 'READY',
-  video_url: '/sample.mp4',
+  video: { kind: 'file', url: '/sample.mp4' },
+  is_sample: true,
   ingredients: [
     {
       id: 'ing-1',
@@ -150,6 +151,19 @@ const SAMPLE_RECIPE: Recipe = {
       her_words: 'Aakhir mein andaaz se zara sa gulab jal',
       at: 378,
     },
+    {
+      id: 'ing-15',
+      name: 'Black cardamom seeds (Badi elaichi)',
+      quantity: null,
+      unit: null,
+      source: 'unknown',
+      her_words: 'Ek badi elaichi ke daane koot ke',
+      at: 340,
+      corrected: {
+        value: '1 whole pod',
+        by: 'Cook',
+      },
+    },
   ],
   steps: [
     {
@@ -160,9 +174,14 @@ const SAMPLE_RECIPE: Recipe = {
         'एक भारी कड़ाही में 2 चम्मच पानी घुमाएँ, फिर 1 लीटर फुल-क्रीम दूध और 1 किलो कद्दूकस की हुई लाल गाजर डालें।',
       start: 14,
       end: 72,
+      ingredient_ids: ['ing-1', 'ing-2', 'ing-3'],
       checks: [
         'Milk covers the grated carrots evenly',
         'Medium flame set without boiling over',
+      ],
+      checks_hi: [
+        'दूध कद्दूकस गाजर को बराबर ढक ले',
+        'मध्यम आँच रखें ताकि दूध उफने नहीं',
       ],
       needs_review: false,
     },
@@ -174,9 +193,14 @@ const SAMPLE_RECIPE: Recipe = {
         'मध्यम आँच पर हर 3–4 मिनट में चलाते हुए पकाएँ, जब तक दूध लगभग सूख न जाए और गाजर नरम न हो जाए।',
       start: 73,
       end: 148,
+      ingredient_ids: ['ing-1', 'ing-3'],
       checks: [
         'No raw milky pool remains at the bottom',
         'Carrots mash easily against the kadhai wall',
+      ],
+      checks_hi: [
+        'तले में कच्चा दूध बाकी न रहे',
+        'कड़ाही की दीवार से दबाने पर गाजर आसानी से मसल जाए',
       ],
       timer_seconds: 900,
       needs_review: false,
@@ -189,9 +213,14 @@ const SAMPLE_RECIPE: Recipe = {
         'पीतल के चम्मच से दिखाया गया 2 बड़े चम्मच देसी घी डालें और मीठी सोंधी खुशबू आने तक गाजर भूनें।',
       start: 78,
       end: 190,
+      ingredient_ids: ['ing-4'],
       checks: [
         'Carrots turn a deeper glossy gajar red',
         'Ghee begins to glisten along the edges',
+      ],
+      checks_hi: [
+        'गाजर गहरे चमकदार लाल रंग की दिखने लगे',
+        'किनारों पर हल्का घी चमकने लगे',
       ],
       timer_seconds: 300,
       needs_review: false,
@@ -204,9 +233,14 @@ const SAMPLE_RECIPE: Recipe = {
         'चीनी मिलाएँ (रसोइये ने बाद में 1 की जगह 3/4 कप बताया) और चीनी का पानी सूखने तक पकाएँ।',
       start: 194,
       end: 248,
+      ingredient_ids: ['ing-5'],
       checks: [
         'Halwa looks glossy and pulls away from the sides',
         'No watery sugar syrup left at the pan base',
+      ],
+      checks_hi: [
+        'हलवा चमकदार हो जाए और कड़ाही के किनारे छोड़ने लगे',
+        'नीचे चीनी की पतली चाशनी बाकी न रहे',
       ],
       timer_seconds: 360,
       needs_review: true,
@@ -219,9 +253,14 @@ const SAMPLE_RECIPE: Recipe = {
         'एक कटोरी खोया हाथ से मसलकर डालें, साथ में भुने काजू, बादाम, किशमिश और कुटी हुई इलायची मिलाएँ।',
       start: 250,
       end: 344,
+      ingredient_ids: ['ing-6', 'ing-7', 'ing-8', 'ing-9', 'ing-10', 'ing-11', 'ing-15'],
       checks: [
         'Khoya melts into creamy flecks without burning',
         'Cardamom aroma rises immediately',
+      ],
+      checks_hi: [
+        'खोया बिना जले मलाईदार दाने जैसा घुल जाए',
+        'इलायची की ताज़ा खुशबू तुरंत आने लगे',
       ],
       needs_review: false,
     },
@@ -233,9 +272,14 @@ const SAMPLE_RECIPE: Recipe = {
         'आँच बंद करें, ऊपर से कटे पिस्ते डालें और रसोइये से पूछकर केसर व गुलाब जल मिलाएँ।',
       start: 346,
       end: 392,
+      ingredient_ids: ['ing-12', 'ing-13', 'ing-14'],
       checks: [
         'Ghee separates gently at the edges',
         'Serve warm in small bowls',
+      ],
+      checks_hi: [
+        'किनारों से हल्का घी अलग दिखे',
+        'छोटी कटोरियों में गरमागरम परोसें',
       ],
       needs_review: false,
     },
@@ -246,6 +290,12 @@ const SAMPLE_RECIPE: Recipe = {
       ingredient_id: 'ing-5',
       text: 'You said 1 cup sugar, or less if carrots are sweet — how much should a first-timer actually add?',
       answered: '3/4 cup',
+    },
+    {
+      id: 'q-badi-elaichi',
+      ingredient_id: 'ing-15',
+      text: 'How much black cardamom (badi elaichi) did you crush at the end?',
+      answered: '1 whole pod',
     },
     {
       id: 'q-ghee-nuts',
@@ -270,6 +320,7 @@ const VALID_FORCED_STATES: ReadonlySet<Status> = new Set([
   'LISTENING',
   'WRITING',
   'LOOKING',
+  'PROCESSING',
   'READY',
   'FAILED',
 ])
@@ -338,7 +389,7 @@ export async function mockUploadVideo(
   }
   const existing = recipeStore.get(id)
   if (existing) {
-    existing.video_url = URL.createObjectURL(file)
+    existing.video = { kind: 'file', url: URL.createObjectURL(file) }
     existing.title = file.name.replace(/\.[^/.]+$/, '') || 'Kitchen Recording'
     recipeStore.set(id, existing)
   }

@@ -6,6 +6,7 @@ import { DevStatusPage } from './pages/DevStatusPage'
 import { HomePage } from './pages/HomePage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { RecipeRoutePage } from './pages/RecipeRoutePage'
+import { RecipesPage } from './pages/RecipesPage'
 import { UploadPage } from './pages/UploadPage'
 
 export default function App() {
@@ -15,6 +16,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/new" element={<UploadPage />} />
+          <Route path="/recipes" element={<RecipesPage />} />
           <Route path="/r/:id" element={<RecipeRoutePage />} />
           <Route path="/r/:id/cook" element={<CookModePage />} />
           {USE_MOCK && <Route path="/dev/status" element={<DevStatusPage />} />}

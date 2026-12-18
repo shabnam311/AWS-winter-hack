@@ -11,7 +11,9 @@ export function LanguageToggle({
   onChange,
   large = false,
 }: LanguageToggleProps) {
-  const btnPadding = large ? 'px-4 min-h-12 text-base' : 'px-3 py-1.5 text-sm'
+  const btnPadding = large
+    ? 'px-4 min-h-14 min-w-14 text-base'
+    : 'px-3 py-1.5 text-sm'
 
   return (
     <div

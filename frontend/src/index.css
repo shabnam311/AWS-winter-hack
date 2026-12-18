@@ -21,6 +21,8 @@
   --color-shown-soft: #E8F0F8;
   --color-unknown: #6F6760;
   --color-unknown-soft: #EFECE7;
+  --color-answered: #B84718;
+  --color-answered-soft: #FCE5D8;
 
   /* Callouts & feedback */
   --color-amber-surface: #FDF1D6;
@@ -69,6 +71,8 @@
   --color-shown-soft: var(--color-shown-soft);
   --color-unknown: var(--color-unknown);
   --color-unknown-soft: var(--color-unknown-soft);
+  --color-answered: var(--color-answered);
+  --color-answered-soft: var(--color-answered-soft);
 
   --color-amber-surface: var(--color-amber-surface);
   --color-amber-border: var(--color-amber-border);
@@ -131,5 +135,28 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  header,
+  nav,
+  footer,
+  .no-print,
+  video,
+  iframe {
+    display: none !important;
+  }
+
+  body,
+  html {
+    background: var(--color-white) !important;
+    color: var(--color-ink) !important;
+  }
+
+  article,
+  section {
+    break-inside: avoid;
+    box-shadow: none !important;
   }
 }

@@ -5,6 +5,7 @@ import { Layout } from '../components/Layout'
 
 const LINKS = [
   { label: 'Home (/)', to: '/' },
+  { label: 'Kitchen Gallery (/recipes)', to: '/recipes' },
   { label: 'Upload (/new)', to: '/new' },
   { label: 'Recipe View — READY (EN)', to: '/r/sample' },
   { label: 'Recipe View — READY (Hindi)', to: '/r/sample?lang=hi' },
@@ -14,6 +15,7 @@ const LINKS = [
   { label: 'Processing — LISTENING', to: '/r/sample?state=LISTENING' },
   { label: 'Processing — WRITING', to: '/r/sample?state=WRITING' },
   { label: 'Processing — LOOKING (Watching the hands)', to: '/r/sample?state=LOOKING' },
+  { label: 'Processing — WORKING ON IT (Unknown status)', to: '/r/sample?state=PROCESSING' },
   { label: 'Processing — FAILED', to: '/r/sample?state=FAILED' },
   { label: '404 Page', to: '/missing-page-check' },
 ]

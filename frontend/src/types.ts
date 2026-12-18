@@ -3,10 +3,13 @@ export type Status =
   | 'LISTENING'
   | 'WRITING'
   | 'LOOKING'
+  | 'PROCESSING'
   | 'READY'
   | 'FAILED'
 
 export type Source = 'said' | 'shown' | 'unknown'
+
+export type DisplayStatus = 'said' | 'shown' | 'answered' | 'not_said'
 
 export type Language = 'en' | 'hi'
 
@@ -17,7 +20,7 @@ export interface Ingredient {
   unit: string | null
   source: Source
   her_words: string | null
-  at: number
+  at?: number
   gesture?: {
     url: string
     note: string
@@ -35,6 +38,9 @@ export interface Step {
   start: number
   end: number
   checks: string[]
+  checks_hi?: string[]
+  ingredient_ids?: string[]
+  frame_url?: string
   timer_seconds?: number
   needs_review: boolean
   audio_url?: string
@@ -48,12 +54,36 @@ export interface Question {
   answered?: string
 }
 
+export type RecipeVideo =
+  | { kind: 'file'; url: string }
+  | { kind: 'youtube'; id: string; credit?: string }
+
+export interface CookInfo {
+  name: string
+  relation?: string
+}
+
+export interface RecipeNote {
+  text: string
+  at?: number
+}
+
 export interface Recipe {
   id: string
   title: string
   status: Status
   error?: string
-  video_url: string
+  video: RecipeVideo
+  duration_sec?: number
+  cook?: CookInfo
+  prep_minutes?: number
+  cook_minutes?: number
+  servings?: number
+  notes?: RecipeNote[]
+  verified?: {
+    by: string
+  }
+  is_sample?: boolean
   ingredients: Ingredient[]
   steps: Step[]
   questions: Question[]
@@ -73,4 +103,25 @@ export interface SpeechResponse {
 export interface AnswerPayload {
   question_id: string
   value: string
+}
+
+export interface GalleryCounts {
+  said: number
+  shown: number
+  not_said: number
+  answered: number
+}
+
+export interface GalleryRecipeSummary {
+  slug: string
+  title: string
+  cook: CookInfo
+  tags: string[]
+  duration_sec: number
+  thumb?: string
+  counts: GalleryCounts
+  verified?: {
+    by: string
+  }
+  video: RecipeVideo
 }

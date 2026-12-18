@@ -1,6 +1,9 @@
+import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { USE_MOCK } from '../api/client'
+import { USE_MOCK, listGalleryRecipes } from '../api/client'
 import { resetMockSample } from '../api/mock'
+import type { GalleryRecipeSummary } from '../types'
+import { GalleryCard } from '../components/GalleryCard'
 import {
   ArrowRightIcon,
   CameraIcon,
@@ -13,8 +16,23 @@ import { StatusBadge } from '../components/StatusBadge'
 
 export function HomePage() {
   const navigate = useNavigate()
+  const [gallery, setGallery] = useState<GalleryRecipeSummary[]>([])
+
+  useEffect(() => {
+    let active = true
+    void listGalleryRecipes().then((items) => {
+      if (active) setGallery(items)
+    })
+    return () => {
+      active = false
+    }
+  }, [])
 
   const handleTrySample = () => {
+    if (gallery.length > 0) {
+      navigate(`/r/${encodeURIComponent(gallery[0].slug)}`)
+      return
+    }
     if (USE_MOCK) {
       resetMockSample()
     }
@@ -85,7 +103,7 @@ export function HomePage() {
                     <span className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
                       In the video
                     </span>
-                    <StatusBadge source="unknown" />
+                    <StatusBadge status="not_said" />
                   </div>
                   <p className="mt-3 font-serif text-lg font-semibold italic text-ink">
                     “thoda sa ghee”
@@ -117,9 +135,7 @@ export function HomePage() {
                       <p className="font-serif text-base font-bold text-ink">
                         Cook said: 2 spoons
                       </p>
-                      <p className="text-xs text-ink-muted">
-                        (added later)
-                      </p>
+                      <p className="text-xs text-ink-muted">(added later)</p>
                     </div>
                   </div>
                 </div>
@@ -127,6 +143,34 @@ export function HomePage() {
             </div>
           </div>
         </section>
+
+        {/* Recipes from real kitchens (only rendered when gallery is non-empty) */}
+        {gallery.length > 0 && (
+          <section
+            aria-labelledby="gallery-heading"
+            className="mt-12 sm:mt-16"
+          >
+            <div className="flex flex-wrap items-baseline justify-between gap-3">
+              <h2
+                id="gallery-heading"
+                className="font-serif text-2xl font-bold text-ink sm:text-3xl"
+              >
+                Recipes from real kitchens
+              </h2>
+              <Link
+                to="/recipes"
+                className="text-sm font-semibold text-gajar underline underline-offset-4 hover:text-gajar-hover"
+              >
+                Browse all recipes
+              </Link>
+            </div>
+            <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-3">
+              {gallery.slice(0, 6).map((item) => (
+                <GalleryCard key={item.slug} item={item} />
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* 3-Step Strip */}
         <section aria-label="How Andaaz Se works" className="mt-12 sm:mt-16">
