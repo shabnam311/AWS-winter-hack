@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-label="Video frame showing a medium katori bowl of crumbled khoya">
+  <rect width="320" height="200" fill="#FBF3E4" />
+  <ellipse cx="160" cy="138" rx="78" ry="26" fill="#2B211C" opacity="0.1" />
+  <path d="M96 95 C96 142 224 142 224 95 Z" fill="#D8CEBE" stroke="#6F6760" stroke-width="3" />
+  <ellipse cx="160" cy="95" rx="64" ry="20" fill="#EFE6D5" stroke="#6F6760" stroke-width="3" />
+  <circle cx="140" cy="92" r="14" fill="#FFF8EC" />
+  <circle cx="164" cy="88" r="17" fill="#FFFDF7" />
+  <circle cx="182" cy="94" r="12" fill="#FFF8EC" />
+  <circle cx="154" cy="98" r="11" fill="#F5E7CE" />
+  <rect x="12" y="12" width="76" height="24" rx="12" fill="#3B6EA8" />
+  <text x="50" y="28" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="600" fill="#FFFFFF">04:12</text>
+</svg>

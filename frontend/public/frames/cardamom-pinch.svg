@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-label="Video frame showing a small pinch of crushed cardamom seeds">
+  <rect width="320" height="200" fill="#FBF3E4" />
+  <ellipse cx="160" cy="128" rx="88" ry="40" fill="#E4652E" opacity="0.32" />
+  <ellipse cx="160" cy="128" rx="74" ry="30" fill="#D25520" opacity="0.45" />
+  <path d="M128 42 C132 68 144 82 156 84 C166 85 174 74 176 50" fill="#E7C2A3" stroke="#5C4F47" stroke-width="2.5" stroke-linecap="round" />
+  <circle cx="156" cy="97" r="3.5" fill="#4F6F52" />
+  <circle cx="164" cy="105" r="3" fill="#2B211C" />
+  <circle cx="150" cy="109" r="3.5" fill="#4F6F52" />
+  <circle cx="161" cy="116" r="2.8" fill="#2B211C" />
+  <rect x="12" y="12" width="76" height="24" rx="12" fill="#3B6EA8" />
+  <text x="50" y="28" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="600" fill="#FFFFFF">05:36</text>
+</svg>

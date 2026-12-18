@@ -1,1 +1,135 @@
 @import "tailwindcss";
+
+:root {
+  /* Core palette */
+  --color-cream: #FFF8EC;
+  --color-paper: #FFFDF7;
+  --color-paper-warm: #FBF3E4;
+  --color-ink: #2B211C;
+  --color-ink-muted: #5C4F47;
+  --color-gajar: #E4652E;
+  --color-gajar-hover: #D25520;
+  --color-gajar-soft: #FCE5D8;
+  --color-skeleton: #EFE6D5;
+  --color-rule: #E3D5C1;
+  --color-white: #FFFFFF;
+
+  /* Trust status colors */
+  --color-said: #4F6F52;
+  --color-said-soft: #EAF1EA;
+  --color-shown: #3B6EA8;
+  --color-shown-soft: #E8F0F8;
+  --color-unknown: #6F6760;
+  --color-unknown-soft: #EFECE7;
+
+  /* Callouts & feedback */
+  --color-amber-surface: #FDF1D6;
+  --color-amber-border: #D99B26;
+  --color-danger: #B83B2B;
+  --color-danger-soft: #FBE9E7;
+
+  /* Typography */
+  --font-serif: "Fraunces", Georgia, Cambria, serif;
+  --font-sans: "Inter", "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
+  --font-hindi: "Noto Sans Devanagari", "Inter", system-ui, sans-serif;
+
+  --text-cook-body: 1.375rem;
+  --text-cook-heading: 2rem;
+
+  /* Radii & shadows */
+  --radius-card: 1rem;
+  --radius-control: 0.75rem;
+  --radius-pill: 9999px;
+  --shadow-card: 0 2px 10px -2px rgb(43 33 28 / 0.06), 0 1px 3px 0 rgb(43 33 28 / 0.04);
+  --shadow-sticky: 0 8px 24px -6px rgb(43 33 28 / 0.14);
+
+  /* Spacing & tap targets */
+  --spacing-page: 1rem;
+  --spacing-section: 1.75rem;
+  --spacing-tap: 3rem;
+  --spacing-tap-cook: 3.5rem;
+}
+
+@theme {
+  --color-cream: var(--color-cream);
+  --color-paper: var(--color-paper);
+  --color-paper-warm: var(--color-paper-warm);
+  --color-ink: var(--color-ink);
+  --color-ink-muted: var(--color-ink-muted);
+  --color-gajar: var(--color-gajar);
+  --color-gajar-hover: var(--color-gajar-hover);
+  --color-gajar-soft: var(--color-gajar-soft);
+  --color-skeleton: var(--color-skeleton);
+  --color-rule: var(--color-rule);
+  --color-white: var(--color-white);
+
+  --color-said: var(--color-said);
+  --color-said-soft: var(--color-said-soft);
+  --color-shown: var(--color-shown);
+  --color-shown-soft: var(--color-shown-soft);
+  --color-unknown: var(--color-unknown);
+  --color-unknown-soft: var(--color-unknown-soft);
+
+  --color-amber-surface: var(--color-amber-surface);
+  --color-amber-border: var(--color-amber-border);
+  --color-danger: var(--color-danger);
+  --color-danger-soft: var(--color-danger-soft);
+
+  --font-serif: var(--font-serif);
+  --font-sans: var(--font-sans);
+  --font-hindi: var(--font-hindi);
+
+  --text-cook-body: var(--text-cook-body);
+  --text-cook-heading: var(--text-cook-heading);
+
+  --radius-card: var(--radius-card);
+  --radius-control: var(--radius-control);
+  --radius-pill: var(--radius-pill);
+
+  --shadow-card: var(--shadow-card);
+  --shadow-sticky: var(--shadow-sticky);
+
+  --spacing-page: var(--spacing-page);
+  --spacing-section: var(--spacing-section);
+  --spacing-tap: var(--spacing-tap);
+  --spacing-tap-cook: var(--spacing-tap-cook);
+}
+
+@layer base {
+  html {
+    background-color: var(--color-cream);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-serif);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-gajar);
+    outline-offset: 2px;
+  }
+}
+
+@keyframes proof-pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgb(228 101 46 / 0.6);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgb(228 101 46 / 0.35);
+  }
+}
+
+.animate-proof-pulse {
+  animation: proof-pulse 0.8s ease-in-out 2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

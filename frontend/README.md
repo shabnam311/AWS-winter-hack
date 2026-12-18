@@ -1,32 +1,37 @@
-# React + TypeScript + Vite
+# Andaaz Se — Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+**Record someone cooking in Hindi. Get an honest recipe linked to every moment in the video.**
 
-Currently, two official plugins are available:
+Vague phrases like *"thoda sa"* or *"andaaz se"* are never guessed as numbers—they are labelled **Not said** until the cook answers.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Local Development
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+cd frontend
+cp .env.example .env.local
+npm install
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+By default, `VITE_USE_MOCK=true`, which runs the app against the in-memory Gajar Ka Halwa sample recipe (`/sample.mp4` if placed in `public/sample.mp4`, or an interactive timestamp placeholder if absent).
+
+## Build & Lint
+
+```bash
+npm run lint
+npm run build
+```
+
+Production static assets are emitted to `frontend/dist/` for AWS Amplify Hosting (`amplify.yml` at repo root).
+
+## Screens (HashRouter)
+
+- `#/` — Home (before/after proof preview, Try a sample, Add a recipe)
+- `#/new` — Upload (3-item checklist, 10-minute duration check, consent, frame extraction)
+- `#/r/:id` — Processing stepper (`UPLOADING`, `LISTENING`, `WRITING`, `LOOKING`, `FAILED`) or Proof-first Recipe View (`READY`)
+- `#/r/:id/cook` — Cook Mode (56px tap targets, `EN / हिं` toggle, done-checks, Hear the Cook, Read Aloud, persistent timer, Wake Lock)
+- `#/dev/status` — Screen & state directory (only mounted when `VITE_USE_MOCK=true`)
+
+## Connecting the Backend
+
+See [CONNECT.md](./CONNECT.md) for the full API contract, CORS rules (API Gateway + S3), and steps to set `VITE_USE_MOCK=false`.

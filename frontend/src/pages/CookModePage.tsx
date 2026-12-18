@@ -1,0 +1,566 @@
+import { useEffect, useRef, useState } from 'react'
+import { Link, useParams, useSearchParams } from 'react-router'
+import { getStepSpeech } from '../api/client'
+import {
+  formatCountdown,
+  formatDurationVerbose,
+  formatTimestamp,
+} from '../lib/format'
+import { getStoredLanguage, saveLanguage } from '../lib/storage'
+import { useRecipePolling } from '../lib/useRecipePolling'
+import type { Language } from '../types'
+import {
+  ArrowLeftIcon,
+  ArrowRightIcon,
+  CheckIcon,
+  PlayIcon,
+  SpeakerIcon,
+  TimerIcon,
+} from '../components/Icons'
+import { LanguageToggle } from '../components/LanguageToggle'
+import { RecipeSkeleton } from '../components/RecipeSkeleton'
+
+interface ActiveTimer {
+  stepLabel: string
+  remaining: number
+  running: boolean
+}
+
+export function CookModePage() {
+  const { id } = useParams<{ id: string }>()
+  const [searchParams, setSearchParams] = useSearchParams()
+  const { recipe, loading, error } = useRecipePolling(id)
+
+  const [stepIndex, setStepIndex] = useState(0)
+  const [storedLanguage, setStoredLanguage] = useState<Language>(() =>
+    getStoredLanguage(),
+  )
+  const urlLang = searchParams.get('lang')
+  const language: Language =
+    urlLang === 'hi' || urlLang === 'en' ? urlLang : storedLanguage
+  const [checkedByStep, setCheckedByStep] = useState<Record<string, boolean[]>>({})
+  const [activeTimer, setActiveTimer] = useState<ActiveTimer | null>(null)
+  const [wakeLockActive, setWakeLockActive] = useState(false)
+
+  // Audio playback states
+  const [hearingCook, setHearingCook] = useState(false)
+  const [cookVideoMissing, setCookVideoMissing] = useState(false)
+  const [readingAloud, setReadingAloud] = useState(false)
+  const [audioNotice, setAudioNotice] = useState<string | null>(null)
+
+  const cookVideoRef = useRef<HTMLVideoElement | null>(null)
+  const pollyAudioRef = useRef<HTMLAudioElement | null>(null)
+  const simClipTimerRef = useRef<number | null>(null)
+
+  // Screen Wake Lock API where supported
+  useEffect(() => {
+    let sentinel: WakeLockSentinel | null = null
+    let cancelled = false
+
+    const requestLock = async () => {
+      if (!('wakeLock' in navigator) || document.visibilityState !== 'visible') {
+        return
+      }
+      try {
+        sentinel = await navigator.wakeLock.request('screen')
+        if (!cancelled) {
+          setWakeLockActive(true)
+        }
+        sentinel.addEventListener('release', () => {
+          if (!cancelled) setWakeLockActive(false)
+        })
+      } catch {
+        // Wake Lock may be disallowed or unsupported; fail silently
+      }
+    }
+
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        void requestLock()
+      }
+    }
+
+    void requestLock()
+    document.addEventListener('visibilitychange', onVisibility)
+
+    return () => {
+      cancelled = true
+      document.removeEventListener('visibilitychange', onVisibility)
+      if (sentinel) {
+        void sentinel.release().catch(() => undefined)
+      }
+    }
+  }, [])
+
+  const timerRunning = Boolean(activeTimer?.running)
+
+  // Persistent timer countdown
+  useEffect(() => {
+    if (!timerRunning) return
+    const interval = window.setInterval(() => {
+      setActiveTimer((prev) => {
+        if (!prev || !prev.running) return prev
+        if (prev.remaining <= 1) {
+          return { ...prev, remaining: 0, running: false }
+        }
+        return { ...prev, remaining: prev.remaining - 1 }
+      })
+    }, 1000)
+    return () => window.clearInterval(interval)
+  }, [timerRunning])
+
+  const stopAllAudio = () => {
+    if (cookVideoRef.current) {
+      cookVideoRef.current.pause()
+    }
+    if (simClipTimerRef.current !== null) {
+      window.clearTimeout(simClipTimerRef.current)
+      simClipTimerRef.current = null
+    }
+    if (pollyAudioRef.current) {
+      pollyAudioRef.current.pause()
+      pollyAudioRef.current = null
+    }
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel()
+    }
+    setHearingCook(false)
+    setReadingAloud(false)
+    setAudioNotice(null)
+  }
+
+  useEffect(() => {
+    return () => {
+      stopAllAudio()
+    }
+  }, [])
+
+  const handleLanguageChange = (next: Language) => {
+    setStoredLanguage(next)
+    saveLanguage(next)
+    if (searchParams.has('lang')) {
+      const updated = new URLSearchParams(searchParams)
+      updated.set('lang', next)
+      setSearchParams(updated, { replace: true })
+    }
+  }
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-cream pt-6">
+        <RecipeSkeleton />
+      </div>
+    )
+  }
+
+  if (error || !recipe || recipe.steps.length === 0) {
+    return (
+      <div className="min-h-screen bg-cream px-4 py-12 text-ink">
+        <div className="mx-auto max-w-lg rounded-card border border-rule bg-paper p-6 shadow-card">
+          <h1 className="font-serif text-2xl font-semibold">
+            {error ? 'Could not load cook mode' : 'No steps ready yet'}
+          </h1>
+          <p className="mt-2 text-base text-ink-muted">
+            {error ?? 'This recipe does not have cooking steps yet.'}
+          </p>
+          <Link
+            to={id ? `/r/${id}` : '/'}
+            className="mt-6 inline-flex min-h-14 items-center rounded-pill bg-gajar px-6 text-base font-semibold text-ink"
+          >
+            Back to recipe
+          </Link>
+        </div>
+      </div>
+    )
+  }
+
+  const safeIndex = Math.min(stepIndex, recipe.steps.length - 1)
+  const step = recipe.steps[safeIndex]
+  const totalSteps = recipe.steps.length
+  const stepText = language === 'hi' ? step.text_hi : step.text_en
+  const checksState =
+    checkedByStep[step.id] ?? step.checks.map(() => false)
+
+  const toggleCheck = (checkIdx: number) => {
+    setCheckedByStep((prev) => {
+      const current = prev[step.id] ?? step.checks.map(() => false)
+      const next = current.map((val, idx) => (idx === checkIdx ? !val : val))
+      return { ...prev, [step.id]: next }
+    })
+  }
+
+  const handleHearCook = () => {
+    if (hearingCook) {
+      stopAllAudio()
+      return
+    }
+    stopAllAudio()
+    setHearingCook(true)
+
+    if (cookVideoMissing || !cookVideoRef.current || !recipe.video_url) {
+      setAudioNotice(
+        `Playing clip ${formatTimestamp(step.start)} – ${formatTimestamp(step.end)} (sample video missing — simulated)`,
+      )
+      const durationMs = Math.min(
+        8000,
+        Math.max(2500, (step.end - step.start) * 1000),
+      )
+      simClipTimerRef.current = window.setTimeout(() => {
+        setHearingCook(false)
+        setAudioNotice(null)
+      }, durationMs)
+      return
+    }
+
+    const video = cookVideoRef.current
+    const startClip = () => {
+      try {
+        video.currentTime = step.start
+      } catch {
+        // Ignore before seekable
+      }
+      const p = video.play()
+      if (p && typeof p.catch === 'function') {
+        p.catch(() => {
+          setAudioNotice('Tap play on the clip if browser blocked audio.')
+        })
+      }
+    }
+
+    if (video.readyState >= 1) {
+      startClip()
+    } else {
+      video.addEventListener('loadedmetadata', startClip, { once: true })
+    }
+  }
+
+  const handleReadAloud = async () => {
+    if (readingAloud) {
+      stopAllAudio()
+      return
+    }
+    stopAllAudio()
+    setReadingAloud(true)
+
+    try {
+      const { url } = await getStepSpeech(recipe.id, step.id)
+      if (url) {
+        const audio = new Audio(url)
+        pollyAudioRef.current = audio
+        audio.onended = () => setReadingAloud(false)
+        audio.onerror = () => {
+          setReadingAloud(false)
+          setAudioNotice('Could not play read-aloud audio.')
+        }
+        await audio.play()
+        return
+      }
+
+      if ('speechSynthesis' in window) {
+        const utterance = new SpeechSynthesisUtterance(stepText)
+        utterance.lang = language === 'hi' ? 'hi-IN' : 'en-IN'
+        utterance.onend = () => setReadingAloud(false)
+        utterance.onerror = () => setReadingAloud(false)
+        window.speechSynthesis.speak(utterance)
+      } else {
+        setAudioNotice('Read aloud is unavailable in this browser.')
+        setReadingAloud(false)
+      }
+    } catch {
+      setAudioNotice('Could not load read-aloud audio.')
+      setReadingAloud(false)
+    }
+  }
+
+  const goToStep = (nextIndex: number) => {
+    stopAllAudio()
+    setStepIndex(Math.max(0, Math.min(totalSteps - 1, nextIndex)))
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  const startStepTimer = () => {
+    if (!step.timer_seconds) return
+    setActiveTimer({
+      stepLabel: `Step ${safeIndex + 1}`,
+      remaining: step.timer_seconds,
+      running: true,
+    })
+  }
+
+  return (
+    <div className="min-h-screen bg-cream text-ink flex flex-col pb-28">
+      {/* Hidden/compact video element for Hear the Cook clip playback */}
+      {recipe.video_url && (
+        <video
+          ref={cookVideoRef}
+          src={recipe.video_url}
+          preload="metadata"
+          playsInline
+          className="sr-only"
+          onError={() => setCookVideoMissing(true)}
+          onTimeUpdate={(e) => {
+            const v = e.currentTarget
+            if (hearingCook && step.end > step.start && v.currentTime >= step.end) {
+              v.pause()
+              setHearingCook(false)
+            }
+          }}
+          onEnded={() => setHearingCook(false)}
+        />
+      )}
+
+      {/* Persistent Kitchen Timer Bar */}
+      {activeTimer && (
+        <div
+          role="status"
+          aria-live="polite"
+          className={`sticky top-0 z-30 border-b px-4 py-3 shadow-card ${
+            activeTimer.remaining === 0
+              ? 'border-gajar bg-gajar text-ink'
+              : 'border-rule bg-ink text-cream'
+          }`}
+        >
+          <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <TimerIcon className="h-5 w-5" />
+              <span className="text-sm font-semibold">
+                {activeTimer.stepLabel} timer:{' '}
+                <span className="font-mono text-lg font-bold">
+                  {activeTimer.remaining === 0
+                    ? 'Time is up!'
+                    : formatCountdown(activeTimer.remaining)}
+                </span>
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              {activeTimer.remaining > 0 && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    setActiveTimer((prev) =>
+                      prev ? { ...prev, running: !prev.running } : prev,
+                    )
+                  }
+                  className="min-h-10 rounded-pill border border-current/30 px-3.5 text-xs font-semibold"
+                >
+                  {activeTimer.running ? 'Pause' : 'Resume'}
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setActiveTimer(null)}
+                className="min-h-10 rounded-pill border border-current/30 px-3.5 text-xs font-semibold"
+              >
+                Dismiss
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Top Cook Header */}
+      <header className="border-b border-rule bg-cream px-4 py-3.5">
+        <div className="mx-auto flex max-w-3xl items-center justify-between gap-3">
+          <Link
+            to={`/r/${recipe.id}`}
+            className="inline-flex min-h-14 items-center gap-1.5 rounded-pill border border-rule bg-paper px-4 text-sm font-semibold text-ink hover:bg-paper-warm"
+          >
+            <ArrowLeftIcon className="h-4 w-4" />
+            <span>Recipe</span>
+          </Link>
+
+          <LanguageToggle
+            language={language}
+            onChange={handleLanguageChange}
+            large
+          />
+        </div>
+      </header>
+
+      {/* Main Step Content */}
+      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col justify-between px-4 py-6 sm:py-8">
+        <div>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h1 className="font-serif text-3xl font-bold text-ink sm:text-4xl">
+              Step {safeIndex + 1} of {totalSteps}
+            </h1>
+            {wakeLockActive && (
+              <span className="rounded-pill bg-said-soft px-3 py-1 text-xs font-semibold text-said">
+                Screen staying awake
+              </span>
+            )}
+          </div>
+
+          <p className="mt-1 text-sm text-ink-muted">{recipe.title}</p>
+
+          {/* Progress dots */}
+          <div
+            aria-hidden="true"
+            className="mt-4 flex gap-1.5"
+          >
+            {recipe.steps.map((s, idx) => (
+              <div
+                key={s.id}
+                className={`h-2 flex-1 rounded-pill transition-colors ${
+                  idx <= safeIndex ? 'bg-gajar' : 'bg-skeleton'
+                }`}
+              />
+            ))}
+          </div>
+
+          {/* Step Instruction (20-24px body text) */}
+          <p
+            className={`mt-6 text-[21px] leading-relaxed font-medium text-ink sm:text-[24px] ${
+              language === 'hi' ? 'font-hindi' : ''
+            }`}
+          >
+            {stepText}
+          </p>
+
+          {/* Dual Audio Controls: Hear the Cook prominent over Read Aloud */}
+          <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+            <button
+              type="button"
+              onClick={handleHearCook}
+              className={`inline-flex min-h-14 flex-1 items-center justify-center gap-2.5 rounded-pill px-6 text-lg font-bold shadow-card transition-colors ${
+                hearingCook
+                  ? 'bg-ink text-cream'
+                  : 'bg-gajar text-ink hover:bg-gajar-hover'
+              }`}
+            >
+              <PlayIcon className="h-5 w-5" />
+              <span>
+                {hearingCook
+                  ? 'Stop Cook Audio'
+                  : `Hear the Cook (${formatTimestamp(step.start)}–${formatTimestamp(step.end)})`}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleReadAloud}
+              className={`inline-flex min-h-14 items-center justify-center gap-2 rounded-pill border border-rule px-5 text-base font-semibold transition-colors ${
+                readingAloud
+                  ? 'bg-ink text-cream'
+                  : 'bg-paper text-ink hover:bg-paper-warm'
+              }`}
+            >
+              <SpeakerIcon className="h-5 w-5" />
+              <span>{readingAloud ? 'Stop Reading' : 'Read Aloud'}</span>
+            </button>
+          </div>
+
+          {audioNotice && (
+            <p
+              role="status"
+              className="mt-3 rounded-control border border-rule bg-paper-warm px-3.5 py-2 text-sm text-ink-muted"
+            >
+              {audioNotice}
+            </p>
+          )}
+
+          {/* Inline Kitchen Timer CTA */}
+          {step.timer_seconds !== undefined && step.timer_seconds > 0 && (
+            <div className="mt-5">
+              <button
+                type="button"
+                onClick={startStepTimer}
+                className="inline-flex min-h-14 w-full items-center justify-center gap-2.5 rounded-card border-2 border-dashed border-gajar bg-gajar-soft/60 px-5 text-base font-bold text-ink transition-colors hover:bg-gajar-soft sm:w-auto"
+              >
+                <TimerIcon className="h-5 w-5 text-gajar" />
+                <span>
+                  Start {formatDurationVerbose(step.timer_seconds)} timer
+                </span>
+              </button>
+            </div>
+          )}
+
+          {/* Knuckle-friendly Done-Check Cards (>= 56px tall) */}
+          {step.checks.length > 0 && (
+            <section aria-labelledby="checks-heading" className="mt-8">
+              <h2
+                id="checks-heading"
+                className="text-sm font-semibold uppercase tracking-wider text-ink-muted"
+              >
+                How to know it’s ready (tap to check off)
+              </h2>
+              <div className="mt-3 space-y-3">
+                {step.checks.map((checkText, idx) => {
+                  const checked = Boolean(checksState[idx])
+                  return (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => toggleCheck(idx)}
+                      aria-pressed={checked}
+                      className={`flex min-h-14 w-full items-center gap-3.5 rounded-card border px-4 py-3 text-left transition-colors ${
+                        checked
+                          ? 'border-said bg-said-soft text-ink'
+                          : 'border-rule bg-paper text-ink hover:bg-paper-warm'
+                      }`}
+                    >
+                      <span
+                        aria-hidden="true"
+                        className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-control border-2 ${
+                          checked
+                            ? 'border-said bg-said text-white'
+                            : 'border-ink-muted/40 bg-cream'
+                        }`}
+                      >
+                        {checked && <CheckIcon className="h-4 w-4" />}
+                      </span>
+                      <span
+                        className={`text-lg font-medium ${
+                          checked ? 'line-through opacity-75' : ''
+                        }`}
+                      >
+                        {checkText}
+                      </span>
+                    </button>
+                  )
+                })}
+              </div>
+            </section>
+          )}
+        </div>
+      </main>
+
+      {/* Fixed Bottom Thumb Bar (>= 56px tall) */}
+      <nav
+        aria-label="Step navigation"
+        className="fixed inset-x-0 bottom-0 z-20 border-t border-rule bg-cream/95 px-4 py-3 shadow-sticky backdrop-blur-sm"
+      >
+        <div className="mx-auto flex max-w-3xl items-center gap-3">
+          <button
+            type="button"
+            disabled={safeIndex === 0}
+            onClick={() => goToStep(safeIndex - 1)}
+            className="inline-flex min-h-14 flex-1 items-center justify-center gap-2 rounded-pill border border-rule bg-paper px-5 text-lg font-semibold text-ink transition-colors hover:bg-paper-warm disabled:opacity-40"
+          >
+            <ArrowLeftIcon className="h-5 w-5" />
+            <span>Back</span>
+          </button>
+
+          {safeIndex < totalSteps - 1 ? (
+            <button
+              type="button"
+              onClick={() => goToStep(safeIndex + 1)}
+              className="inline-flex min-h-14 flex-[1.4] items-center justify-center gap-2 rounded-pill bg-gajar px-6 text-lg font-bold text-ink shadow-card transition-colors hover:bg-gajar-hover"
+            >
+              <span>Next</span>
+              <ArrowRightIcon className="h-5 w-5" />
+            </button>
+          ) : (
+            <Link
+              to={`/r/${recipe.id}`}
+              className="inline-flex min-h-14 flex-[1.4] items-center justify-center gap-2 rounded-pill bg-said px-6 text-lg font-bold text-white shadow-card transition-opacity hover:opacity-95"
+            >
+              <CheckIcon className="h-5 w-5" />
+              <span>Finish Dish</span>
+            </Link>
+          )}
+        </div>
+      </nav>
+    </div>
+  )
+}

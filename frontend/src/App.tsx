@@ -1,9 +1,26 @@
+import { HashRouter, Route, Routes } from 'react-router'
+import { USE_MOCK } from './api/client'
+import { ErrorBoundary } from './components/ErrorBoundary'
+import { CookModePage } from './pages/CookModePage'
+import { DevStatusPage } from './pages/DevStatusPage'
+import { HomePage } from './pages/HomePage'
+import { NotFoundPage } from './pages/NotFoundPage'
+import { RecipeRoutePage } from './pages/RecipeRoutePage'
+import { UploadPage } from './pages/UploadPage'
+
 export default function App() {
   return (
-    <main className="min-h-screen bg-[#FFF8EC] text-[#2B211C] flex flex-col items-center justify-center gap-6 p-6 text-center">
-      <h1 className="text-4xl font-bold">Andaaz Se</h1>
-      <p className="text-lg">Record someone cooking. Get a recipe you can follow.</p>
-      <button className="rounded-xl bg-[#E4652E] px-6 py-4 font-semibold">Try a sample</button>
-    </main>
+    <ErrorBoundary>
+      <HashRouter>
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/new" element={<UploadPage />} />
+          <Route path="/r/:id" element={<RecipeRoutePage />} />
+          <Route path="/r/:id/cook" element={<CookModePage />} />
+          {USE_MOCK && <Route path="/dev/status" element={<DevStatusPage />} />}
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+      </HashRouter>
+    </ErrorBoundary>
   )
 }

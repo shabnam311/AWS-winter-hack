@@ -1,0 +1,311 @@
+import { useId, useRef, useState } from 'react'
+import { useNavigate } from 'react-router'
+import {
+  createRecipe,
+  startProcessing,
+  uploadFrame,
+  uploadVideo,
+} from '../api/client'
+import { extractFrames, readVideoDuration } from '../lib/extractFrames'
+import { formatDurationVerbose } from '../lib/format'
+import {
+  AlertIcon,
+  CameraIcon,
+  SpeakerIcon,
+  SpoonIcon,
+  UploadCloudIcon,
+} from '../components/Icons'
+import { Layout } from '../components/Layout'
+
+const MAX_DURATION_SECONDS = 600
+
+export function UploadPage() {
+  const navigate = useNavigate()
+  const inputId = useId()
+  const fileInputRef = useRef<HTMLInputElement | null>(null)
+
+  const [file, setFile] = useState<File | null>(null)
+  const [durationSec, setDurationSec] = useState<number | null>(null)
+  const [durationLoading, setDurationLoading] = useState(false)
+  const [fileError, setFileError] = useState<string | null>(null)
+  const [consentChecked, setConsentChecked] = useState(false)
+  const [isDragging, setIsDragging] = useState(false)
+
+  const [submitting, setSubmitting] = useState(false)
+  const [stageLabel, setStageLabel] = useState<string | null>(null)
+  const [progressPct, setProgressPct] = useState<number>(0)
+  const [submitError, setSubmitError] = useState<string | null>(null)
+
+  const isTooLong =
+    durationSec !== null && durationSec > MAX_DURATION_SECONDS
+
+  const handleSelectedFile = async (picked: File | null) => {
+    setSubmitError(null)
+    setFileError(null)
+    setDurationSec(null)
+
+    if (!picked) {
+      setFile(null)
+      return
+    }
+
+    if (!picked.type.startsWith('video/')) {
+      setFile(null)
+      setFileError('Please choose a video file (MP4, MOV, or WebM).')
+      return
+    }
+
+    setFile(picked)
+    setDurationLoading(true)
+    try {
+      const duration = await readVideoDuration(picked)
+      setDurationSec(duration)
+    } catch (err) {
+      setFileError(
+        err instanceof Error
+          ? err.message
+          : 'Could not read video duration.',
+      )
+    } finally {
+      setDurationLoading(false)
+    }
+  }
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!file || isTooLong || !consentChecked || submitting) return
+
+    setSubmitting(true)
+    setSubmitError(null)
+    setProgressPct(0)
+
+    try {
+      setStageLabel('Preparing recipe notebook…')
+      const created = await createRecipe()
+
+      setStageLabel('Uploading cooking video…')
+      await uploadVideo(created.upload_url, file, (pct) => {
+        setProgressPct(pct)
+      })
+
+      if (created.frame_upload_urls && created.frame_upload_urls.length > 0) {
+        setStageLabel('Capturing hand-gesture frames…')
+        const frames = await extractFrames(file, {
+          intervalSec: 2,
+          width: 640,
+          maxFrames: Math.min(300, created.frame_upload_urls.length),
+        })
+        const limit = Math.min(frames.length, created.frame_upload_urls.length)
+        for (let i = 0; i < limit; i += 1) {
+          await uploadFrame(created.frame_upload_urls[i], frames[i])
+        }
+      }
+
+      setStageLabel('Starting transcription and recipe check…')
+      await startProcessing(created.id)
+      navigate(`/r/${created.id}`)
+    } catch (err) {
+      setSubmitError(
+        err instanceof Error
+          ? err.message
+          : 'Upload failed. Please check your connection and try again.',
+      )
+      setSubmitting(false)
+      setStageLabel(null)
+    }
+  }
+
+  const submitDisabled =
+    !file ||
+    durationLoading ||
+    isTooLong ||
+    Boolean(fileError) ||
+    !consentChecked ||
+    submitting
+
+  return (
+    <Layout>
+      <div className="mx-auto max-w-2xl px-4 py-8 sm:py-12">
+        <p className="text-xs font-semibold uppercase tracking-widest text-gajar">
+          New Family Recipe
+        </p>
+        <h1 className="mt-1 font-serif text-3xl font-bold text-ink sm:text-4xl">
+          Add a cooking video
+        </h1>
+        <p className="mt-2 text-base text-ink-muted">
+          Up to 10 minutes. Hindi, Hinglish, or English speech works great.
+        </p>
+
+        {/* 3-item visual recording checklist */}
+        <section
+          aria-label="Recording checklist"
+          className="mt-6 grid gap-3 sm:grid-cols-3"
+        >
+          <div className="flex items-center gap-3 rounded-card border border-rule bg-paper p-3.5 shadow-card sm:flex-col sm:items-start">
+            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-control bg-gajar-soft text-gajar">
+              <CameraIcon className="h-5 w-5" />
+            </span>
+            <p className="text-sm font-semibold text-ink">
+              Hands and pan visible
+            </p>
+          </div>
+
+          <div className="flex items-center gap-3 rounded-card border border-rule bg-paper p-3.5 shadow-card sm:flex-col sm:items-start">
+            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-control bg-said-soft text-said">
+              <SpeakerIcon className="h-5 w-5" />
+            </span>
+            <p className="text-sm font-semibold text-ink">Quiet room</p>
+          </div>
+
+          <div className="flex items-center gap-3 rounded-card border border-rule bg-paper p-3.5 shadow-card sm:flex-col sm:items-start">
+            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-control bg-shown-soft text-shown">
+              <SpoonIcon className="h-5 w-5" />
+            </span>
+            <p className="text-sm font-semibold text-ink">
+              Hold the spoon to the camera
+            </p>
+          </div>
+        </section>
+
+        <form onSubmit={handleSubmit} className="mt-6 space-y-6">
+          {/* Dropzone >= 160px tall */}
+          <div>
+            <label
+              htmlFor={inputId}
+              onDragOver={(e) => {
+                e.preventDefault()
+                setIsDragging(true)
+              }}
+              onDragLeave={() => setIsDragging(false)}
+              onDrop={(e) => {
+                e.preventDefault()
+                setIsDragging(false)
+                const dropped = e.dataTransfer.files?.[0] ?? null
+                void handleSelectedFile(dropped)
+              }}
+              className={`flex min-h-44 cursor-pointer flex-col items-center justify-center rounded-card border-2 border-dashed px-6 py-8 text-center transition-colors ${
+                isDragging
+                  ? 'border-gajar bg-gajar-soft/40'
+                  : 'border-rule bg-paper hover:border-gajar hover:bg-paper-warm'
+              }`}
+            >
+              <UploadCloudIcon className="h-9 w-9 text-gajar" />
+              <span className="mt-3 font-serif text-lg font-semibold text-ink">
+                {file ? file.name : 'Tap to pick a cooking video'}
+              </span>
+              <span className="mt-1 text-sm text-ink-muted">
+                {file
+                  ? `${(file.size / (1024 * 1024)).toFixed(1)} MB · Tap to change`
+                  : 'Or drag and drop MP4 / MOV here (max 10 minutes)'}
+              </span>
+
+              {durationLoading && (
+                <span className="mt-3 rounded-pill bg-skeleton px-3 py-1 text-xs font-medium text-ink">
+                  Checking video length…
+                </span>
+              )}
+
+              {durationSec !== null && !durationLoading && (
+                <span
+                  className={`mt-3 rounded-pill px-3 py-1 text-xs font-semibold ${
+                    isTooLong
+                      ? 'bg-danger-soft text-danger'
+                      : 'bg-said-soft text-said'
+                  }`}
+                >
+                  Duration: {formatDurationVerbose(durationSec)}
+                </span>
+              )}
+            </label>
+            <input
+              ref={fileInputRef}
+              id={inputId}
+              type="file"
+              accept="video/*"
+              className="sr-only"
+              onChange={(e) => {
+                const picked = e.target.files?.[0] ?? null
+                void handleSelectedFile(picked)
+              }}
+            />
+
+            {isTooLong && durationSec !== null && (
+              <div
+                role="alert"
+                className="mt-3 flex items-start gap-2.5 rounded-control border border-danger/35 bg-danger-soft p-3.5 text-sm text-ink"
+              >
+                <AlertIcon className="mt-0.5 h-5 w-5 shrink-0 text-danger" />
+                <p>
+                  This video is{' '}
+                  <strong>{formatDurationVerbose(durationSec)}</strong>, which is
+                  over our 10-minute limit. Please trim the video to 10 minutes
+                  or under and pick it again.
+                </p>
+              </div>
+            )}
+
+            {fileError && (
+              <p role="alert" className="mt-2 text-sm font-medium text-danger">
+                {fileError}
+              </p>
+            )}
+          </div>
+
+          {/* Consent checkbox + India-processing note */}
+          <div className="rounded-card border border-rule bg-paper-warm p-4">
+            <label className="flex cursor-pointer items-start gap-3">
+              <input
+                type="checkbox"
+                checked={consentChecked}
+                onChange={(e) => setConsentChecked(e.target.checked)}
+                className="mt-1 h-5 w-5 shrink-0 accent-gajar"
+              />
+              <span className="text-sm leading-relaxed text-ink">
+                <strong>The cook agreed to be recorded.</strong> I understand
+                this video and audio may be processed on cloud AI servers
+                outside India to transcribe Hindi and build this recipe.
+              </span>
+            </label>
+          </div>
+
+          {/* Progress bar when submitting */}
+          {submitting && (
+            <div
+              role="status"
+              aria-live="polite"
+              className="rounded-card border border-rule bg-paper p-4 shadow-card"
+            >
+              <div className="flex items-center justify-between text-sm font-semibold text-ink">
+                <span>{stageLabel ?? 'Uploading…'}</span>
+                <span>{progressPct}%</span>
+              </div>
+              <div className="mt-2.5 h-3 w-full overflow-hidden rounded-pill bg-skeleton">
+                <div
+                  className="h-full rounded-pill bg-gajar transition-all"
+                  style={{ width: `${progressPct}%` }}
+                />
+              </div>
+            </div>
+          )}
+
+          {submitError && (
+            <div
+              role="alert"
+              className="rounded-control border border-danger/35 bg-danger-soft p-3.5 text-sm font-medium text-danger"
+            >
+              {submitError}
+            </div>
+          )}
+
+          <button
+            type="submit"
+            disabled={submitDisabled}
+            className="min-h-14 w-full rounded-pill bg-gajar px-6 text-lg font-bold text-ink shadow-card transition-colors hover:bg-gajar-hover disabled:cursor-not-allowed disabled:opacity-45"
+          >
+            {submitting ? 'Uploading…' : 'Upload & Build Recipe'}
+          </button>
+        </form>
+      </div>
+    </Layout>
+  )
+}

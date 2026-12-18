@@ -1,0 +1,179 @@
+import { useState } from 'react'
+import { formatTimestamp } from '../lib/format'
+import type { Ingredient, Question } from '../types'
+import { PlayIcon } from './Icons'
+import { StatusBadge } from './StatusBadge'
+
+interface IngredientCardProps {
+  ingredient: Ingredient
+  linkedQuestion?: Question
+  canEdit: boolean
+  onSeek: (seconds: number, label: string) => void
+  onSubmitAnswer: (questionId: string, value: string) => Promise<void>
+}
+
+export function IngredientCard({
+  ingredient,
+  linkedQuestion,
+  canEdit,
+  onSeek,
+  onSubmitAnswer,
+}: IngredientCardProps) {
+  const [askOpen, setAskOpen] = useState(false)
+  const [answerText, setAnswerText] = useState('')
+  const [saving, setSaving] = useState(false)
+  const [saveError, setSaveError] = useState<string | null>(null)
+
+  const originalMeasure =
+    ingredient.quantity !== null
+      ? [ingredient.quantity, ingredient.unit].filter(Boolean).join(' ')
+      : null
+
+  const handleSave = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!linkedQuestion || !answerText.trim()) return
+    setSaving(true)
+    setSaveError(null)
+    try {
+      await onSubmitAnswer(linkedQuestion.id, answerText.trim())
+      setAnswerText('')
+      setAskOpen(false)
+    } catch (err) {
+      setSaveError(
+        err instanceof Error ? err.message : 'Could not save answer.',
+      )
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <article className="rounded-card border border-rule bg-paper p-4 shadow-card transition-colors hover:border-ink/25">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <StatusBadge source={ingredient.source} />
+            {ingredient.corrected && (
+              <span className="inline-flex items-center rounded-pill border border-gajar/40 bg-gajar-soft px-2.5 py-0.5 text-xs font-semibold text-ink">
+                Added later · {ingredient.corrected.by}
+              </span>
+            )}
+          </div>
+
+          <h3 className="mt-2 font-serif text-lg font-semibold text-ink">
+            {ingredient.name}
+          </h3>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => onSeek(ingredient.at, ingredient.name)}
+          aria-label={`Jump video to ${formatTimestamp(ingredient.at)} for ${ingredient.name}`}
+          className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-pill border border-rule bg-paper-warm px-3 text-xs font-semibold text-ink transition-colors hover:border-gajar hover:bg-gajar-soft"
+        >
+          <PlayIcon className="h-3.5 w-3.5 text-gajar" />
+          <span>{formatTimestamp(ingredient.at)}</span>
+        </button>
+      </div>
+
+      {/* Quantity display — never show null as 0 or blank */}
+      <div className="mt-2 flex flex-wrap items-baseline gap-2.5">
+        {ingredient.corrected ? (
+          <>
+            <span className="text-sm text-ink-muted line-through">
+              {originalMeasure ?? 'Not said'}
+            </span>
+            <span className="text-lg font-bold text-ink">
+              {ingredient.corrected.value}
+            </span>
+          </>
+        ) : ingredient.source === 'unknown' || originalMeasure === null ? (
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="text-base font-semibold text-unknown">
+              Not said
+            </span>
+            {linkedQuestion && !linkedQuestion.answered && (
+              <button
+                type="button"
+                onClick={() => setAskOpen((open) => !open)}
+                className="inline-flex min-h-9 items-center rounded-pill border border-gajar bg-gajar-soft px-3 text-xs font-semibold text-ink hover:bg-gajar hover:text-ink"
+              >
+                {askOpen ? 'Close' : 'Ask the cook'}
+              </button>
+            )}
+          </div>
+        ) : (
+          <span className="text-lg font-bold text-ink">{originalMeasure}</span>
+        )}
+      </div>
+
+      {/* Exact cook words */}
+      {ingredient.her_words && (
+        <blockquote className="mt-2.5 border-l-2 border-rule pl-3 text-sm italic leading-relaxed text-ink-muted">
+          “{ingredient.her_words}”
+        </blockquote>
+      )}
+
+      {/* Shown on video gesture frame */}
+      {ingredient.source === 'shown' && ingredient.gesture && (
+        <div className="mt-3 flex items-center gap-3 rounded-control border border-shown/25 bg-shown-soft p-2.5">
+          <button
+            type="button"
+            onClick={() => onSeek(ingredient.at, ingredient.name)}
+            className="shrink-0 overflow-hidden rounded-control border border-shown/30 bg-paper"
+            aria-label={`Play video proof for ${ingredient.name} at ${formatTimestamp(ingredient.at)}`}
+          >
+            <img
+              src={ingredient.gesture.url}
+              alt={ingredient.gesture.note}
+              className="h-16 w-24 object-cover"
+            />
+          </button>
+          <p className="text-xs leading-relaxed text-ink">
+            {ingredient.gesture.note}
+          </p>
+        </div>
+      )}
+
+      {/* Inline Ask-the-cook form */}
+      {askOpen && linkedQuestion && (
+        <form
+          onSubmit={handleSave}
+          className="mt-3 rounded-control border border-rule bg-cream p-3"
+        >
+          <p className="text-sm font-medium text-ink">{linkedQuestion.text}</p>
+          {canEdit ? (
+            <div className="mt-2.5 flex flex-col gap-2 sm:flex-row">
+              <label htmlFor={`ask-${ingredient.id}`} className="sr-only">
+                Cook’s answer for {ingredient.name}
+              </label>
+              <input
+                id={`ask-${ingredient.id}`}
+                type="text"
+                value={answerText}
+                onChange={(e) => setAnswerText(e.target.value)}
+                placeholder="e.g. 2 spoons, 1/4 tsp"
+                className="min-h-11 flex-1 rounded-control border border-rule bg-paper px-3 text-sm text-ink placeholder:text-ink-muted/70"
+                required
+              />
+              <button
+                type="submit"
+                disabled={saving || !answerText.trim()}
+                className="min-h-11 rounded-pill bg-gajar px-4 text-sm font-semibold text-ink hover:bg-gajar-hover disabled:opacity-55"
+              >
+                {saving ? 'Saving…' : 'Save answer'}
+              </button>
+            </div>
+          ) : (
+            <p className="mt-2 text-xs text-ink-muted">
+              Only the browser that uploaded this video can save edits.
+            </p>
+          )}
+          {saveError && (
+            <p className="mt-2 text-xs font-medium text-danger">{saveError}</p>
+          )}
+        </form>
+      )}
+    </article>
+  )
+}
