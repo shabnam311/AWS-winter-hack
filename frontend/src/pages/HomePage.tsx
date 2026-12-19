@@ -1,22 +1,18 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate } from 'react-router'
-import { USE_MOCK, listGalleryRecipes } from '../api/client'
-import { resetMockSample } from '../api/mock'
+import { Link } from 'react-router'
+import { listGalleryRecipes } from '../api/client'
 import type { GalleryRecipeSummary } from '../types'
 import { GalleryCard } from '../components/GalleryCard'
 import {
-  ArrowRightIcon,
   CameraIcon,
   NotebookIcon,
   PotIcon,
   SpoonIcon,
 } from '../components/Icons'
 import { Layout } from '../components/Layout'
-import { StatusBadge } from '../components/StatusBadge'
 import { useI18n } from '../lib/i18n'
 
 export function HomePage() {
-  const navigate = useNavigate()
   const { t } = useI18n()
   const [gallery, setGallery] = useState<GalleryRecipeSummary[]>([])
 
@@ -29,17 +25,6 @@ export function HomePage() {
       active = false
     }
   }, [])
-
-  const handleTrySample = () => {
-    if (gallery.length > 0) {
-      navigate(`/r/${encodeURIComponent(gallery[0].slug)}`)
-      return
-    }
-    if (USE_MOCK) {
-      resetMockSample()
-    }
-    navigate('/r/sample')
-  }
 
   return (
     <Layout>
@@ -61,88 +46,21 @@ export function HomePage() {
             </p>
 
             <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
-              {(USE_MOCK || gallery.length > 0) && (
-                <button
-                  type="button"
-                  onClick={handleTrySample}
-                  className="inline-flex min-h-14 items-center justify-center gap-2 rounded-pill bg-gajar px-7 text-lg font-bold text-ink shadow-card transition-colors hover:bg-gajar-hover"
-                >
-                  <span>{t.seeExample}</span>
-                  <ArrowRightIcon className="h-5 w-5" />
-                </button>
-              )}
-
               <Link
                 to="/new"
-                className={`inline-flex min-h-14 items-center justify-center rounded-pill px-7 text-base font-semibold transition-colors ${
-                  USE_MOCK || gallery.length > 0
-                    ? 'border-2 border-ink/25 bg-paper text-ink hover:border-ink/50 hover:bg-paper-warm'
-                    : 'bg-gajar text-lg font-bold text-ink shadow-card hover:bg-gajar-hover'
-                }`}
+                className="inline-flex min-h-14 items-center justify-center rounded-pill bg-gajar px-7 text-lg font-bold text-ink shadow-card transition-colors hover:bg-gajar-hover"
               >
                 {t.makeRecipeFromVideo}
               </Link>
             </div>
           </div>
 
-          {/* Before / After Proof Preview Card */}
+          {/* Empty Image Placeholder Box */}
           <div className="lg:col-span-6">
             <div
-              aria-label={t.exampleCardTitle}
-              className="rounded-card border border-rule bg-paper p-5 shadow-sticky sm:p-6"
-            >
-              <div className="flex items-center justify-between gap-2 border-b border-rule pb-3">
-                <span className="font-serif text-base font-semibold text-ink">
-                  {t.exampleCardTitle}
-                </span>
-                <span className="text-sm font-medium text-ink-muted">
-                  Gajar Halwa · 01:18
-                </span>
-              </div>
-
-              <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                {/* Before (honest label) */}
-                <div className="rounded-control border border-rule bg-cream p-3.5">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
-                      {t.cookSays}
-                    </span>
-                    <StatusBadge status="not_said" />
-                  </div>
-                  <p className="mt-3 font-serif text-lg font-semibold italic text-ink">
-                    {t.vaguePhraseQuote}
-                  </p>
-                  <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-                    {t.vaguePhraseDesc}
-                  </p>
-                </div>
-
-                {/* After (cook answered / shown) */}
-                <div className="rounded-control border border-said/35 bg-said-soft/60 p-3.5">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold uppercase tracking-wider text-said">
-                      {t.afterCookAnswers}
-                    </span>
-                    <span className="rounded-pill bg-gajar-soft px-2 py-0.5 text-xs font-semibold text-ink">
-                      {t.addedLaterCook}
-                    </span>
-                  </div>
-
-                  <div className="mt-2.5 flex items-center gap-3">
-                    <img
-                      src="/frames/ghee-spoon.svg"
-                      alt="Video frame of two brass spoons of melted ghee"
-                      className="h-14 w-20 shrink-0 rounded-control border border-rule object-cover"
-                    />
-                    <div>
-                      <p className="font-serif text-base font-bold text-ink">
-                        {t.vagueAnswerDesc}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
+              aria-label="Image placeholder"
+              className="min-h-[260px] rounded-card border border-rule bg-paper p-5 shadow-sticky sm:p-6"
+            />
           </div>
         </section>
 
