@@ -1,9 +1,7 @@
 import { HashRouter, Route, Routes } from 'react-router'
-import { USE_MOCK } from './api/client'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { I18nProvider } from './lib/i18n'
 import { CookModePage } from './pages/CookModePage'
-import { DevStatusPage } from './pages/DevStatusPage'
 import { HomePage } from './pages/HomePage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { RecipeRoutePage } from './pages/RecipeRoutePage'
@@ -21,7 +19,6 @@ export default function App() {
             <Route path="/recipes" element={<RecipesPage />} />
             <Route path="/r/:id" element={<RecipeRoutePage />} />
             <Route path="/r/:id/cook" element={<CookModePage />} />
-            {USE_MOCK && <Route path="/dev/status" element={<DevStatusPage />} />}
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </HashRouter>

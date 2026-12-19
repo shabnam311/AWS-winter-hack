@@ -1,22 +1,19 @@
 import { useMemo, useRef, useState } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { USE_MOCK, deleteRecipe, submitAnswer } from '../api/client'
 import { formatDurationVerbose, formatTimestamp } from '../lib/format'
+import { useI18n } from '../lib/i18n'
 import { scaleIngredient } from '../lib/scale'
 import { getDisplayStatus } from '../lib/status'
 import {
   getEditKey,
   getIngredientTicks,
-  getStoredLanguage,
-  isValidLanguage,
   saveIngredientTicks,
-  saveLanguage,
 } from '../lib/storage'
-import type { DisplayStatus, Language, Recipe } from '../types'
+import type { DisplayStatus, Recipe } from '../types'
 import { ConfirmModal } from '../components/ConfirmModal'
 import { PlayIcon, PotIcon } from '../components/Icons'
 import { IngredientCard } from '../components/IngredientCard'
-import { LanguageToggle } from '../components/LanguageToggle'
 import { Layout } from '../components/Layout'
 import { QuestionsSection } from '../components/QuestionsSection'
 import { StepCard } from '../components/StepCard'
@@ -35,12 +32,9 @@ export function RecipeViewPage({
   onRecipeUpdated,
 }: RecipeViewPageProps) {
   const navigate = useNavigate()
-  const [searchParams, setSearchParams] = useSearchParams()
+  const { lang: language } = useI18n()
   const videoPlayerRef = useRef<VideoPlayerHandle | null>(null)
 
-  const [storedLanguage, setStoredLanguage] = useState<Language>(() =>
-    getStoredLanguage(),
-  )
   const [sourceFilter, setSourceFilter] = useState<DisplayStatus | null>(null)
   const [scale, setScale] = useState<number>(1)
   const [ticks, setTicks] = useState<Record<string, boolean>>(() =>
@@ -50,9 +44,6 @@ export function RecipeViewPage({
   const [deleteOpen, setDeleteOpen] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const [deleteError, setDeleteError] = useState<string | null>(null)
-
-  const urlLang = searchParams.get('lang')
-  const language: Language = isValidLanguage(urlLang) ? urlLang : storedLanguage
 
   const editKey = getEditKey(recipe.id)
   const canEdit = Boolean(editKey)
@@ -92,16 +83,6 @@ export function RecipeViewPage({
     const maxEnd = Math.max(...recipe.steps.map((s) => s.end))
     return maxEnd > 0 ? maxEnd : null
   }, [recipe.duration_sec, recipe.steps])
-
-  const handleLanguageChange = (next: Language) => {
-    setStoredLanguage(next)
-    saveLanguage(next)
-    if (searchParams.has('lang')) {
-      const updated = new URLSearchParams(searchParams)
-      updated.set('lang', next)
-      setSearchParams(updated, { replace: true })
-    }
-  }
 
   const handleToggleTick = (ingredientId: string) => {
     setTicks((prev) => {
@@ -188,10 +169,6 @@ export function RecipeViewPage({
           </div>
 
           <div className="no-print flex flex-wrap items-center gap-3">
-            <LanguageToggle
-              language={language}
-              onChange={handleLanguageChange}
-            />
             <button
               type="button"
               onClick={() => void handleShare()}

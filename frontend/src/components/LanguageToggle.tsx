@@ -12,9 +12,7 @@ export function LanguageToggle({
   onChange,
   large = false,
 }: LanguageToggleProps) {
-  const btnPadding = large
-    ? 'px-3.5 min-h-12 text-sm'
-    : 'px-2.5 py-1.5 text-xs'
+  const btnSize = large ? 'h-12 w-12 text-base' : 'h-9 w-9 text-sm'
 
   return (
     <div
@@ -27,15 +25,24 @@ export function LanguageToggle({
           key={item.code}
           type="button"
           onClick={() => onChange(item.code)}
+          aria-label={`${item.nativeLabel} (${item.englishName})`}
           aria-pressed={language === item.code}
-          title={item.englishName}
-          className={`rounded-pill font-semibold transition-colors ${btnPadding} ${
+          title={`${item.nativeLabel} · ${item.englishName}`}
+          className={`group relative inline-flex items-center justify-center rounded-pill font-bold transition-colors ${btnSize} ${
             language === item.code
               ? 'bg-ink text-cream'
               : 'text-ink-muted hover:text-ink'
           }`}
         >
-          {item.nativeLabel}
+          <span>{item.shortLabel}</span>
+          <span
+            role="tooltip"
+            className="pointer-events-none absolute top-full left-1/2 z-50 mt-1.5 -translate-x-1/2 whitespace-nowrap rounded-control bg-ink px-2.5 py-1 text-xs font-medium text-cream opacity-0 shadow-card transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+          >
+            {item.nativeLabel === item.englishName
+              ? item.englishName
+              : `${item.nativeLabel} (${item.englishName})`}
+          </span>
         </button>
       ))}
     </div>

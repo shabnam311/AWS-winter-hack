@@ -18,11 +18,11 @@ export interface LanguageOption {
 }
 
 export const LANGUAGES: readonly LanguageOption[] = [
-  { code: 'en', nativeLabel: 'English', shortLabel: 'EN', englishName: 'English', dir: 'ltr' },
-  { code: 'hi', nativeLabel: 'हिन्दी', shortLabel: 'हिं', englishName: 'Hindi', dir: 'ltr' },
-  { code: 'ur', nativeLabel: 'اردو', shortLabel: 'اردو', englishName: 'Urdu', dir: 'rtl' },
-  { code: 'ta', nativeLabel: 'தமிழ்', shortLabel: 'தமி', englishName: 'Tamil', dir: 'ltr' },
-  { code: 'te', nativeLabel: 'తెలుగు', shortLabel: 'తె', englishName: 'Telugu', dir: 'ltr' },
+  { code: 'en', nativeLabel: 'English', shortLabel: 'E', englishName: 'English', dir: 'ltr' },
+  { code: 'hi', nativeLabel: 'हिन्दी', shortLabel: 'ह', englishName: 'Hindi', dir: 'ltr' },
+  { code: 'ur', nativeLabel: 'اردو', shortLabel: 'ا', englishName: 'Urdu', dir: 'rtl' },
+  { code: 'ta', nativeLabel: 'தமிழ்', shortLabel: 'த', englishName: 'Tamil', dir: 'ltr' },
+  { code: 'te', nativeLabel: 'తెలుగు', shortLabel: 'త', englishName: 'Telugu', dir: 'ltr' },
 ]
 
 export interface Translations {
@@ -402,6 +402,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     document.documentElement.lang = lang
     document.documentElement.dir = dir
+    document.documentElement.dataset.lang = lang
   }, [lang, dir])
 
   const setLang = (next: Language) => {

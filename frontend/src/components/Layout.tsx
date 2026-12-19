@@ -1,6 +1,5 @@
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
-import { USE_MOCK } from '../api/client'
 import { LANGUAGES, useI18n } from '../lib/i18n'
 import { applyTextSize, getStoredTextSize } from '../lib/textSize'
 import { SteamingBowlIcon } from './Icons'
@@ -70,16 +69,24 @@ export function Layout({ children, compactHeader = false }: LayoutProps) {
                   key={item.code}
                   type="button"
                   onClick={() => setLang(item.code)}
-                  aria-label={item.englishName}
+                  aria-label={`${item.nativeLabel} (${item.englishName})`}
                   aria-pressed={lang === item.code}
-                  title={item.englishName}
-                  className={`min-h-9 rounded-pill px-2.5 text-xs font-semibold transition-colors ${
+                  title={`${item.nativeLabel} · ${item.englishName}`}
+                  className={`group relative inline-flex h-9 w-9 items-center justify-center rounded-pill text-sm font-bold transition-colors ${
                     lang === item.code
                       ? 'bg-gajar text-white'
                       : 'text-ink-muted hover:text-ink'
                   }`}
                 >
-                  {item.nativeLabel}
+                  <span>{item.shortLabel}</span>
+                  <span
+                    role="tooltip"
+                    className="pointer-events-none absolute top-full left-1/2 z-50 mt-1.5 -translate-x-1/2 whitespace-nowrap rounded-control bg-ink px-2.5 py-1 text-xs font-medium text-cream opacity-0 shadow-card transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+                  >
+                    {item.nativeLabel === item.englishName
+                      ? item.englishName
+                      : `${item.nativeLabel} (${item.englishName})`}
+                  </span>
                 </button>
               ))}
             </div>
@@ -107,14 +114,6 @@ export function Layout({ children, compactHeader = false }: LayoutProps) {
               ))}
             </div>
 
-            {USE_MOCK && (
-              <Link
-                to="/dev/status"
-                className="inline-flex min-h-11 items-center rounded-pill border border-rule bg-paper-warm px-3 text-xs font-semibold text-ink-muted hover:text-ink"
-              >
-                {t.sampleMode}
-              </Link>
-            )}
             <Link
               to="/new"
               className="inline-flex min-h-11 items-center rounded-pill border border-rule bg-paper px-4 text-sm font-semibold text-ink hover:bg-paper-warm"
