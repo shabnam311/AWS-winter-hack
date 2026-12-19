@@ -9,17 +9,24 @@ from checks import heard, invented
 from models import Gesture, Recipe
 from pydantic import BaseModel, Field
 
-class ServingsEstimate(BaseModel):
+class VisualItem(BaseModel):
+    index: int = Field(description="0-based index of the ingredient from the list")
+    image: Optional[int] = Field(None, description="1-based image that best shows it, or 1 if estimating from overall dish")
+    estimated_quantity: str = Field(description="realistic visual estimate like '~2 medium', '~1 tbsp', '~1/2 tsp', '~1/2 cup'")
+    note: str = Field(description="one short sentence explaining what was seen in the video or pan")
+
+class VisualBatch(BaseModel):
     servings: Optional[int] = Field(None, description="estimated number of people served based on pot/pan size and food volume")
+    items: list[VisualItem] = []
 
 log = logging.getLogger()
 log.setLevel(logging.INFO)
 
 RULES = """You turn a home cook's spoken commentary (Hindi, English or mixed) into a recipe.
-1. Use only what is in the transcript. Never add an ingredient, amount, time or temperature.
+1. Use only what is in the transcript. Never invent an ingredient, time or temperature.
 2. her_words must be copied character for character from a transcript line, in the same script.
 3. List each ingredient once. 'One glass milk, half now, half later' is a total of one glass.
-4. Vague amounts ('thoda sa', 'andaaz se') have quantity null.
+4. Always extract any quantity or count mentioned in the audio (e.g. 'ek chammach' -> '1 tsp', 'dedh chammach' -> '1.5 tsp', 'aadhi katori' -> '1/2 bowl', 'do aalu' -> '2 pieces'). Only leave quantity null if no amount is stated at all.
 5. If she contradicts herself, set quantity null and add a question.
 6. checks come only from signs she described (colour, smell, texture, sound).
 7. Every missing detail a first-timer needs becomes one question.
@@ -100,20 +107,27 @@ def find_gesture(frames, name, words, start, end):
         out["estimated_quantity"] = found.estimated_quantity
     return out
 
-def estimate_servings_from_frames(frames, title):
-    keys = pick(frames, 0, frames[-1][0], limit=3) if frames else []
+def estimate_from_video(frames, targets, title):
+    """Estimate amounts for all missing ingredients (and servings) in ONE Bedrock vision call."""
+    keys = pick(frames, 0, frames[-1][0], limit=5) if frames else []
     if not keys:
         return None
-    content = [{"text": f"Looking at the pan/pot and portion size for '{title}', estimate how many people this serves (integer, e.g. 2, 4, 6). Return null if unclear."}]
+    listing = "\n".join(
+        f"[{idx}] {ing['name']} (cook said: '{ing['her_words']}', around {int(ing['at'] or 0)}s)"
+        for idx, ing in enumerate(targets)
+    )
+    content = [{"text": (
+        f"These images from a cooking video for '{title}' are in time order (1 to {len(keys)}).\n"
+        f"Estimate the amount for EVERY ingredient listed below by looking at the pan, bowls, spoons, "
+        f"handfuls, and portion size in the video, using the cook's words as context. "
+        f"Always provide a realistic estimate like '~2 medium', '~1 tbsp', '~1/2 tsp', or '~1/2 cup'. "
+        f"Also estimate how many people this dish serves.\n\nIngredients:\n{listing}"
+    )}]
     for key in keys:
         body = s3().get_object(Bucket=os.environ["BUCKET"], Key=key)["Body"].read()
         content.append({"image": {"format": "jpeg", "source": {"bytes": body}}})
-    try:
-        res = ask(content, ServingsEstimate, max_tokens=128, timeout=15, retry=False)
-        return res.servings
-    except Exception:
-        log.exception("servings vision failed")
-        return None
+    found = ask(content, VisualBatch, max_tokens=2048, timeout=45, retry=False)
+    return keys, found
 
 def verify(recipe, lines, frames):
     """Turn model output into the stored recipe. Anything unproven is blanked or flagged."""
@@ -141,28 +155,24 @@ def verify(recipe, lines, frames):
         near = [(abs(t - step["end"]), k) for t, k in frames] if step["end"] is not None else []
         step["frame"] = min(near)[1] if near else None
 
-    targets = [i for i in doc["ingredients"] if i["source"] == "not_said" and i["verified"]][:2]
-    for idx, ing in enumerate(targets):
-        first = lines[min(i for i in ing["segments"] if 0 <= i < len(lines))]
+    targets = [i for i in doc["ingredients"] if i["source"] == "not_said"]
+    if targets and frames:
         try:
-            gesture = find_gesture(frames, ing["name"], ing["her_words"], first[0], first[1])
-        except Exception as exc:
-            log.exception("vision failed")
-            warnings.append(f"Could not check the video for {ing['name']}")
-            if "Throttling" in str(exc) or "Throttled" in type(exc).__name__:
-                for rest in targets[idx + 1:]:
-                    warnings.append(f"Could not check the video for {rest['name']}")
-                break
-            continue
-        if gesture:
-            est = gesture.pop("estimated_quantity", None)
-            ing.update(source="shown", gesture=gesture)
-            if est:
-                ing["quantity"] = est
-    if not doc.get("servings") and frames:
-        est_servings = estimate_servings_from_frames(frames, doc.get("title", "dish"))
-        if est_servings:
-            doc["servings"] = est_servings
+            res = estimate_from_video(frames, targets, doc.get("title", "dish"))
+            if res:
+                keys, batch = res
+                if not doc.get("servings") and batch.servings:
+                    doc["servings"] = batch.servings
+                for item in batch.items:
+                    if 0 <= item.index < len(targets):
+                        ing = targets[item.index]
+                        img_idx = item.image if item.image and 1 <= item.image <= len(keys) else 1
+                        ing["source"] = "shown"
+                        ing["quantity"] = item.estimated_quantity
+                        ing["gesture"] = {"frame": keys[img_idx - 1], "note": item.note}
+        except Exception:
+            log.exception("vision batch failed")
+            warnings.append("Could not estimate some amounts from the video.")
     doc["warnings"] = warnings
     return doc
 

@@ -1,5 +1,6 @@
 """Plain code that checks what the model wrote against what was actually said."""
 import re
+import unicodedata
 from difflib import SequenceMatcher
 
 WORDS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8,
@@ -10,7 +11,8 @@ WORDS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven"
 UNITS = r"(?:cup|glass|spoon|tablespoon|teaspoon|tbsp|tsp|kg|kilo|gram|g|ml|litre|liter|minute|hour|katori)s?"
 
 def clean(text):
-    return " ".join(re.sub(r"[.,!?।\"']", " ", text.lower()).split())
+    norm = unicodedata.normalize("NFKC", text.lower())
+    return " ".join(re.sub(r"[.,!?।\"']", " ", norm).split())
 
 def heard(phrase, lines):
     """True if the phrase really appears in the transcript lines (small spelling gaps allowed)."""

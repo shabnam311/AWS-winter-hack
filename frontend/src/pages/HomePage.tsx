@@ -96,7 +96,7 @@ export function HomePage() {
         )}
 
         {/* 3-Step Strip */}
-        <section aria-label="How Andaaz Se works" className="mt-12 sm:mt-16">
+        <section aria-label="How Cook with Dadi works" className="mt-12 sm:mt-16">
           <div className="grid items-stretch gap-4 sm:grid-cols-3">
             <div className="flex h-full min-w-0 flex-col rounded-card border border-rule bg-paper p-5 shadow-card">
               <div className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-control bg-gajar-soft text-gajar">

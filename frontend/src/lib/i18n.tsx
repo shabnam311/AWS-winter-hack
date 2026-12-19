@@ -136,7 +136,7 @@ export interface Translations {
 
 const TRANSLATIONS: Record<Language, Translations> = {
   en: {
-    brandName: 'Andaaz Se',
+    brandName: 'Cook with Dadi',
     brandTagline: 'Recipes from how people really cook',
     skipToContent: 'Skip to recipe content',
     sampleMode: 'Sample mode',
@@ -227,7 +227,7 @@ const TRANSLATIONS: Record<Language, Translations> = {
     lookForThis: 'Look for this',
     statusLabels: {
       said: { label: 'The cook told us this', shortLabel: 'told by cook', explain: 'The cook said this amount out loud.' },
-      shown: { label: 'Seen in the video', shortLabel: 'seen', explain: 'The cook did not say it, but their hand or spoon shows it.' },
+      shown: { label: 'Estimated from video', shortLabel: 'estimated', explain: 'Estimated by looking at the pan, spoon, or portion in the video.' },
       not_said: { label: 'Amount not told', shortLabel: 'missing', explain: 'The cook gave no amount. We did not guess. Ask the cook.' },
       answered: { label: 'The cook added this later', shortLabel: 'added later', explain: 'The cook answered this after the recipe was made.' },
     },
@@ -250,7 +250,7 @@ const TRANSLATIONS: Record<Language, Translations> = {
     },
   },
   hi: {
-    brandName: 'अंदाज़ से',
+    brandName: 'कुक विद दादी',
     brandTagline: 'असली रसोई के देसी नुस्खे',
     skipToContent: 'सीधे रेसिपी पर जाएँ',
     sampleMode: 'सैंपल मोड',
@@ -341,7 +341,7 @@ const TRANSLATIONS: Record<Language, Translations> = {
     lookForThis: 'इस पर ध्यान दें',
     statusLabels: {
       said: { label: 'रसोइये ने बताया', shortLabel: 'बताया', explain: 'रसोइये ने यह मात्रा बोलकर बताई।' },
-      shown: { label: 'वीडियो में दिखा', shortLabel: 'दिखा', explain: 'रसोइये ने बोला नहीं, पर हाथ या चम्मच से दिखाया।' },
+      shown: { label: 'वीडियो से अनुमानित', shortLabel: 'अनुमानित', explain: 'वीडियो में कड़ाही, चम्मच या मात्रा देखकर अनुमान लगाया गया।' },
       not_said: { label: 'मात्रा नहीं बताई', shortLabel: 'गायब', explain: 'मात्रा नहीं बताई गई। हमने अंदाज़ा नहीं लगाया।' },
       answered: { label: 'रसोइये ने बाद में जोड़ा', shortLabel: 'बाद में जोड़ा', explain: 'रेसिपी बनने के बाद रसोइये ने जवाब दिया।' },
     },
@@ -364,7 +364,7 @@ const TRANSLATIONS: Record<Language, Translations> = {
     },
   },
   ur: {
-    brandName: 'انداز سے',
+    brandName: 'کُک ود دادی',
     brandTagline: 'اصلی باورچی خانے کی ترکیبیں',
     skipToContent: 'سیدھے ترکیب پر جائیں',
     sampleMode: 'سیمپل موڈ',
@@ -455,7 +455,7 @@ const TRANSLATIONS: Record<Language, Translations> = {
     lookForThis: 'اس پر دھیان دیں',
     statusLabels: {
       said: { label: 'باورچی نے بتایا', shortLabel: 'بتایا', explain: 'باورچی نے یہ مقدار بول کر بتائی۔' },
-      shown: { label: 'ویڈیو میں نظر آیا', shortLabel: 'نظر آیا', explain: 'باورچی نے بولا نہیں، مگر ہاتھ یا چمچ سے دکھایا۔' },
+      shown: { label: 'ویڈیو سے اندازہ', shortLabel: 'اندازہ', explain: 'ویڈیو میں برتن، چمچ یا مقدار دیکھ کر اندازہ لگایا گیا۔' },
       not_said: { label: 'مقدار نہیں بتائی', shortLabel: 'غائب', explain: 'مقدار نہیں بتائی گئی۔ ہم نے اندازہ نہیں لگایا۔' },
       answered: { label: 'باورچی نے بعد میں شامل کیا', shortLabel: 'بعد میں شامل', explain: 'ترکیب بننے کے بعد باورچی نے جواب دیا۔' },
     },
@@ -478,7 +478,7 @@ const TRANSLATIONS: Record<Language, Translations> = {
     },
   },
   ta: {
-    brandName: 'அந்தாஸ் சே',
+    brandName: 'குக் வித் தாதி',
     brandTagline: 'உண்மையான சமையலறைகளின் சமையல் குறிப்புகள்',
     skipToContent: 'சமையல் குறிப்புக்குச் செல்லவும்',
     sampleMode: 'மாதிரி முறை',
@@ -569,7 +569,7 @@ const TRANSLATIONS: Record<Language, Translations> = {
     lookForThis: 'இதைக் கவனியுங்கள்',
     statusLabels: {
       said: { label: 'சமையல்காரர் சொன்னார்', shortLabel: 'சொன்னது', explain: 'சமையல்காரர் இந்த அளவை வாய்மொழியாகச் சொன்னார்.' },
-      shown: { label: 'வீடியோவில் தெரிகிறது', shortLabel: 'தெரிகிறது', explain: 'சொல்லவில்லை, ஆனால் கை அல்லது கரண்டியால் காட்டினார்.' },
+      shown: { label: 'வீடியோவிலிருந்து மதிப்பீடு', shortLabel: 'மதிப்பீடு', explain: 'வீடியோவில் பாத்திரம் அல்லது கரண்டியைப் பார்த்து மதிப்பிடப்பட்டது.' },
       not_said: { label: 'அளவு சொல்லப்படவில்லை', shortLabel: 'இல்லை', explain: 'அளவு சொல்லப்படவில்லை. நாங்கள் ஊகிக்கவில்லை.' },
       answered: { label: 'சமையல்காரர் பின்னர் சேர்த்தார்', shortLabel: 'பின்னர் சேர்த்தது', explain: 'குறிப்பு உருவாக்கப்பட்ட பிறகு சமையல்காரர் பதிலளித்தார்.' },
     },
@@ -592,7 +592,7 @@ const TRANSLATIONS: Record<Language, Translations> = {
     },
   },
   te: {
-    brandName: 'అందాజ్ సే',
+    brandName: 'కుక్ విత్ దాదీ',
     brandTagline: 'నిజమైన వంటగదుల నుండి వంటకాలు',
     skipToContent: 'వంటకం వద్దకు వెళ్ళండి',
     sampleMode: 'నమూనా మోడ్',
@@ -683,7 +683,7 @@ const TRANSLATIONS: Record<Language, Translations> = {
     lookForThis: 'దీన్ని గమనించండి',
     statusLabels: {
       said: { label: 'వంటవారు చెప్పారు', shortLabel: 'చెప్పారు', explain: 'వంటవారు ఈ కొలతను మాటల్లో చెప్పారు.' },
-      shown: { label: 'వీడియోలో కనిపించింది', shortLabel: 'కనిపించింది', explain: 'చెప్పలేదు కానీ చేతితో లేదా గరిటెతో చూపించారు.' },
+      shown: { label: 'వీడియో నుండి అంచనా', shortLabel: 'అంచనా', explain: 'వీడియోలో గిన్నె లేదా గరిటెను చూసి అంచనా వేయబడింది.' },
       not_said: { label: 'కొలత చెప్పలేదు', shortLabel: 'లేదు', explain: 'కొలత చెప్పలేదు. మేము ఊహించలేదు.' },
       answered: { label: 'వంటవారు తర్వాత చేర్చారు', shortLabel: 'తర్వాత చేర్చారు', explain: 'వంటకం తయారయ్యాక వంటవారు సమాధానం చెప్పారు.' },
     },

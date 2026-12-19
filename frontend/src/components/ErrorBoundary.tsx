@@ -33,7 +33,7 @@ export class ErrorBoundary extends Component<Props, State> {
         <div className="min-h-screen bg-cream px-4 py-12 text-ink">
           <div className="mx-auto max-w-lg rounded-card border border-rule bg-paper p-8 shadow-card">
             <p className="text-sm font-semibold uppercase tracking-wider text-gajar">
-              Andaaz Se
+              Cook with Dadi
             </p>
             <h1 className="mt-2 font-serif text-2xl font-semibold text-ink">
               Something went wrong on this page
