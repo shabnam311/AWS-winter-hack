@@ -6,7 +6,8 @@ import {
   formatDurationVerbose,
 } from '../lib/format'
 import { DISPLAY_STATUS_META, getDisplayStatus } from '../lib/status'
-import { getStoredLanguage, isValidLanguage, saveLanguage } from '../lib/storage'
+import { useI18n } from '../lib/i18n'
+import { isValidLanguage } from '../lib/storage'
 import { useRecipePolling } from '../lib/useRecipePolling'
 import type { Ingredient, Language } from '../types'
 import {
@@ -34,11 +35,9 @@ export function CookModePage() {
   const { recipe, loading, error } = useRecipePolling(id)
 
   const [stepIndex, setStepIndex] = useState(0)
-  const [storedLanguage, setStoredLanguage] = useState<Language>(() =>
-    getStoredLanguage(),
-  )
+  const { lang: ctxLanguage, setLang, t } = useI18n()
   const urlLang = searchParams.get('lang')
-  const language: Language = isValidLanguage(urlLang) ? urlLang : storedLanguage
+  const language: Language = isValidLanguage(urlLang) ? urlLang : ctxLanguage
   const [checkedByStep, setCheckedByStep] = useState<Record<string, boolean[]>>({})
   const [activeTimer, setActiveTimer] = useState<ActiveTimer | null>(null)
   const [wakeLockActive, setWakeLockActive] = useState(false)
@@ -135,8 +134,7 @@ export function CookModePage() {
   }, [])
 
   const handleLanguageChange = (next: Language) => {
-    setStoredLanguage(next)
-    saveLanguage(next)
+    setLang(next)
     if (searchParams.has('lang')) {
       const updated = new URLSearchParams(searchParams)
       updated.set('lang', next)
@@ -341,6 +339,7 @@ export function CookModePage() {
             language={language}
             onChange={handleLanguageChange}
             large
+            ariaLabel={t.languageLabel}
           />
         </div>
       </header>

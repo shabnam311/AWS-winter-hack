@@ -1,8 +1,9 @@
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
-import { LANGUAGES, useI18n } from '../lib/i18n'
+import { useI18n } from '../lib/i18n'
 import { applyTextSize, getStoredTextSize } from '../lib/textSize'
 import { SteamingBowlIcon } from './Icons'
+import { LanguageToggle } from './LanguageToggle'
 
 interface LayoutProps {
   children: ReactNode
@@ -59,37 +60,11 @@ export function Layout({ children, compactHeader = false }: LayoutProps) {
           </Link>
 
           <nav aria-label="Primary navigation" className="flex flex-wrap items-center gap-2.5">
-            <div
-              role="group"
-              aria-label={t.languageLabel}
-              className="inline-flex flex-wrap items-center rounded-pill border border-rule bg-paper p-0.5"
-            >
-              {LANGUAGES.map((item) => (
-                <button
-                  key={item.code}
-                  type="button"
-                  onClick={() => setLang(item.code)}
-                  aria-label={`${item.nativeLabel} (${item.englishName})`}
-                  aria-pressed={lang === item.code}
-                  title={`${item.nativeLabel} · ${item.englishName}`}
-                  className={`group relative inline-flex h-9 w-9 items-center justify-center rounded-pill text-sm font-bold transition-colors ${
-                    lang === item.code
-                      ? 'bg-gajar text-white'
-                      : 'text-ink-muted hover:text-ink'
-                  }`}
-                >
-                  <span>{item.shortLabel}</span>
-                  <span
-                    role="tooltip"
-                    className="pointer-events-none absolute top-full left-1/2 z-50 mt-1.5 -translate-x-1/2 whitespace-nowrap rounded-control bg-ink px-2.5 py-1 text-xs font-medium text-cream opacity-0 shadow-card transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
-                  >
-                    {item.nativeLabel === item.englishName
-                      ? item.englishName
-                      : `${item.nativeLabel} (${item.englishName})`}
-                  </span>
-                </button>
-              ))}
-            </div>
+            <LanguageToggle
+              language={lang}
+              onChange={setLang}
+              ariaLabel={t.languageLabel}
+            />
 
             <div
               role="group"

@@ -22,7 +22,7 @@ export function GalleryCard({ item }: GalleryCardProps) {
   return (
     <Link
       to={`/r/${encodeURIComponent(item.slug)}`}
-      className="group flex h-72 flex-col overflow-hidden rounded-card border border-rule bg-paper shadow-card transition-all hover:border-gajar hover:shadow-sticky"
+      className="group flex h-76 min-w-0 flex-col overflow-hidden rounded-card border border-rule bg-paper shadow-card transition-all hover:border-gajar hover:shadow-sticky"
     >
       {/* Top half: juicy food image */}
       <div className="h-1/2 w-full shrink-0 overflow-hidden bg-paper-warm">
@@ -40,20 +40,20 @@ export function GalleryCard({ item }: GalleryCardProps) {
       </div>
 
       {/* Bottom half (cut horizontally): dish name and time to complete */}
-      <div className="flex h-1/2 flex-col justify-between border-t border-rule bg-paper p-4">
-        <div>
+      <div className="flex h-1/2 min-w-0 flex-col justify-between overflow-hidden border-t border-rule bg-paper p-4">
+        <div className="min-w-0">
           {item.verified && (
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-said">
+            <p className="truncate text-[11px] font-semibold uppercase tracking-wider text-said">
               {t.checkedBy} {item.verified.by}
             </p>
           )}
-          <h3 className="mt-0.5 line-clamp-2 font-serif text-lg font-bold leading-snug text-ink group-hover:text-gajar-hover">
+          <h3 className="mt-0.5 line-clamp-2 font-serif text-[clamp(0.95rem,1.1vw+0.55rem,1.125rem)] font-bold leading-snug text-ink group-hover:text-gajar-hover">
             {displayTitle}
           </h3>
         </div>
 
-        <div className="flex items-center justify-between gap-2 text-sm text-ink-muted">
-          <span className="inline-flex items-center gap-1.5 font-semibold text-ink">
+        <div className="flex min-w-0 items-center justify-between gap-2 text-sm text-ink-muted">
+          <span className="inline-flex shrink-0 items-center gap-1.5 font-semibold text-ink">
             <TimerIcon className="h-4 w-4 shrink-0 text-gajar" />
             <span>
               {minutes} {t.minsUnit}

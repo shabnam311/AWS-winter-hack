@@ -176,12 +176,12 @@ export function HomePage() {
 
         {/* 3-Step Strip */}
         <section aria-label="How Andaaz Se works" className="mt-12 sm:mt-16">
-          <div className="grid gap-4 sm:grid-cols-3">
-            <div className="rounded-card border border-rule bg-paper p-5 shadow-card">
-              <div className="inline-flex h-11 w-11 items-center justify-center rounded-control bg-gajar-soft text-gajar">
+          <div className="grid items-stretch gap-4 sm:grid-cols-3">
+            <div className="flex h-full min-w-0 flex-col rounded-card border border-rule bg-paper p-5 shadow-card">
+              <div className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-control bg-gajar-soft text-gajar">
                 <CameraIcon className="h-6 w-6" />
               </div>
-              <h2 className="mt-3 font-serif text-xl font-semibold text-ink">
+              <h2 className="mt-3 font-serif text-xl font-semibold leading-snug text-ink">
                 {t.step1Title}
               </h2>
               <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">
@@ -189,11 +189,11 @@ export function HomePage() {
               </p>
             </div>
 
-            <div className="rounded-card border border-rule bg-paper p-5 shadow-card">
-              <div className="inline-flex h-11 w-11 items-center justify-center rounded-control bg-shown-soft text-shown">
+            <div className="flex h-full min-w-0 flex-col rounded-card border border-rule bg-paper p-5 shadow-card">
+              <div className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-control bg-shown-soft text-shown">
                 <NotebookIcon className="h-6 w-6" />
               </div>
-              <h2 className="mt-3 font-serif text-xl font-semibold text-ink">
+              <h2 className="mt-3 font-serif text-xl font-semibold leading-snug text-ink">
                 {t.step2Title}
               </h2>
               <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">
@@ -201,11 +201,11 @@ export function HomePage() {
               </p>
             </div>
 
-            <div className="rounded-card border border-rule bg-paper p-5 shadow-card">
-              <div className="inline-flex h-11 w-11 items-center justify-center rounded-control bg-said-soft text-said">
+            <div className="flex h-full min-w-0 flex-col rounded-card border border-rule bg-paper p-5 shadow-card">
+              <div className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-control bg-said-soft text-said">
                 <PotIcon className="h-6 w-6" />
               </div>
-              <h2 className="mt-3 font-serif text-xl font-semibold text-ink">
+              <h2 className="mt-3 font-serif text-xl font-semibold leading-snug text-ink">
                 {t.step3Title}
               </h2>
               <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">

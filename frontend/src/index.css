@@ -161,9 +161,11 @@
   }
 }
 
-/* Language-specific typography */
+/* Language-specific typography & dynamic sizing normalization */
 html[data-lang="en"] body {
   font-family: "Playwrite ID", "Inter", system-ui, sans-serif;
+  font-size: 0.92rem;
+  line-height: 1.55;
 }
 html[data-lang="en"] .font-serif {
   font-family: "Playwrite ID", "Fraunces", Georgia, serif;
@@ -172,19 +174,33 @@ html[data-lang="en"] .font-serif {
 html[data-lang="hi"] body,
 html[data-lang="hi"] .font-serif {
   font-family: "Noto Sans Devanagari", "Inter", system-ui, sans-serif;
+  font-size: 0.97rem;
+  line-height: 1.6;
 }
 
 html[data-lang="ur"] body,
 html[data-lang="ur"] .font-serif {
   font-family: "Lalezar", "Noto Sans Arabic", system-ui, sans-serif;
+  font-size: 0.98rem;
+  line-height: 1.6;
 }
 
 html[data-lang="ta"] body,
 html[data-lang="ta"] .font-serif {
   font-family: "Noto Sans Tamil", "Inter", system-ui, sans-serif;
+  font-size: 0.9rem;
+  line-height: 1.55;
 }
 
 html[data-lang="te"] body,
 html[data-lang="te"] .font-serif {
   font-family: "Timmana", "Inter", system-ui, sans-serif;
+  font-size: 0.94rem;
+  line-height: 1.55;
+}
+
+/* Prevent text overflow inside fixed/grid containers across all scripts */
+.font-serif,
+h1, h2, h3, p, span, a, button {
+  overflow-wrap: break-word;
 }
