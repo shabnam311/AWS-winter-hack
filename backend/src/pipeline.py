@@ -26,14 +26,19 @@ def s3():
 def table():
     return boto3.resource("dynamodb").Table(os.environ["TABLE"])
 
-def ask(content, schema, system=None, max_tokens=8000, timeout=30):
+def ask(content, schema, system=None, max_tokens=8000, timeout=30, retry=True):
     model = BedrockModel(
         model_id=os.environ["MODEL_ID"],
         temperature=0.1,
         max_tokens=max_tokens,
-        boto_client_config=Config(read_timeout=timeout, retries={"max_attempts": 2}),
+        boto_client_config=Config(
+            connect_timeout=5,
+            read_timeout=timeout,
+            retries={"max_attempts": 2 if retry else 1},
+        ),
     )
-    agent = Agent(model=model, system_prompt=system, callback_handler=None)
+    kwargs = {} if retry else {"retry_strategy": None}
+    agent = Agent(model=model, system_prompt=system, callback_handler=None, **kwargs)
     return agent(content, structured_output_model=schema).structured_output
 
 def segments(data, max_len=8.0):
@@ -80,7 +85,7 @@ def find_gesture(frames, name, words, start, end):
     for key in keys:
         body = s3().get_object(Bucket=os.environ["BUCKET"], Key=key)["Body"].read()
         content.append({"image": {"format": "jpeg", "source": {"bytes": body}}})
-    found = ask(content, Gesture, max_tokens=512)
+    found = ask(content, Gesture, max_tokens=512, timeout=20, retry=False)
     if not found.image or not 1 <= found.image <= len(keys) or invented(found.note, words):
         return None
     return {"frame": keys[found.image - 1], "note": found.note}
@@ -111,18 +116,18 @@ def verify(recipe, lines, frames):
         near = [(abs(t - step["end"]), k) for t, k in frames] if step["end"] is not None else []
         step["frame"] = min(near)[1] if near else None
 
-    targets = [i for i in doc["ingredients"] if i["source"] == "not_said" and i["verified"]][:4]
-    def look(ing):
+    targets = [i for i in doc["ingredients"] if i["source"] == "not_said" and i["verified"]][:2]
+    for idx, ing in enumerate(targets):
         first = lines[min(i for i in ing["segments"] if 0 <= i < len(lines))]
-        return find_gesture(frames, ing["name"], ing["her_words"], first[0], first[1])
-    with ThreadPoolExecutor(max_workers=4) as pool:
-        jobs = [(ing, pool.submit(look, ing)) for ing in targets]
-    for ing, job in jobs:
         try:
-            gesture = job.result()
-        except Exception:
+            gesture = find_gesture(frames, ing["name"], ing["her_words"], first[0], first[1])
+        except Exception as exc:
             log.exception("vision failed")
             warnings.append(f"Could not check the video for {ing['name']}")
+            if "Throttling" in str(exc) or "Throttled" in type(exc).__name__:
+                for rest in targets[idx + 1:]:
+                    warnings.append(f"Could not check the video for {rest['name']}")
+                break
             continue
         if gesture:
             ing.update(source="shown", gesture=gesture)

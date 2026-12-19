@@ -81,9 +81,9 @@ export function UploadPage() {
 
     try {
       setStageLabel('Getting ready…')
-      const MAX_FRAMES = 24
+      const MAX_FRAMES = 12
       const totalSec = Math.min(Math.floor(durationSec ?? 0), MAX_DURATION_SECONDS)
-      const frameInterval = Math.max(4, Math.ceil(Math.max(1, totalSec) / MAX_FRAMES))
+      const frameInterval = Math.max(6, Math.ceil(Math.max(1, totalSec) / MAX_FRAMES))
       const frameSeconds: number[] = []
       for (let s = 0; s <= totalSec && frameSeconds.length < MAX_FRAMES; s += frameInterval) {
         frameSeconds.push(s)
