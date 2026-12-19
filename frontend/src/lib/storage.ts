@@ -1,7 +1,8 @@
-import type { Language } from '../types'
+import type { GalleryRecipeSummary, Language } from '../types'
 import { getQueryParam } from './format'
 
 const LANG_STORAGE_KEY = 'andaaz_lang'
+const SAVED_GALLERY_KEY = 'andaaz_saved_gallery'
 
 export function getEditKey(recipeId: string): string | null {
   try {
@@ -86,6 +87,33 @@ export function saveIngredientTicks(
 ): void {
   try {
     window.sessionStorage.setItem(`ticks:${recipeId}`, JSON.stringify(ticks))
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+export function getSavedHomepageRecipes(): GalleryRecipeSummary[] {
+  try {
+    const raw = window.localStorage.getItem(SAVED_GALLERY_KEY)
+    if (!raw) return []
+    const parsed = JSON.parse(raw) as unknown
+    return Array.isArray(parsed) ? (parsed as GalleryRecipeSummary[]) : []
+  } catch {
+    return []
+  }
+}
+
+export function isRecipeSavedToHomepage(slug: string): boolean {
+  return getSavedHomepageRecipes().some((item) => item.slug === slug)
+}
+
+export function saveHomepageRecipe(entry: GalleryRecipeSummary): void {
+  try {
+    const existing = getSavedHomepageRecipes().filter(
+      (item) => item.slug !== entry.slug,
+    )
+    const next = [entry, ...existing].slice(0, 24)
+    window.localStorage.setItem(SAVED_GALLERY_KEY, JSON.stringify(next))
   } catch {
     // Ignore storage errors
   }

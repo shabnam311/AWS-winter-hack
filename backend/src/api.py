@@ -1,4 +1,4 @@
-import datetime, hashlib, hmac, json, logging, os, re, secrets
+import base64, datetime, hashlib, hmac, json, logging, os, re, secrets
 import boto3
 from botocore.config import Config
 from botocore.exceptions import ClientError
@@ -133,6 +133,64 @@ def delete(rid):
     table().delete_item(Key={"pk": f"RECIPE#{rid}"})
     return reply(200, {"deleted": True})
 
+def gallery_list():
+    item = table().get_item(Key={"pk": "GALLERY#INDEX"}).get("Item")
+    entries = item.get("entries", []) if item else []
+    out = []
+    for entry in entries:
+        row = dict(entry)
+        thumb_key = row.pop("thumbKey", None)
+        if thumb_key and not row.get("thumb"):
+            row["thumb"] = get_url(thumb_key)
+        out.append(row)
+    return reply(200, out)
+
+def publish(rid, item, body):
+    if item.get("status") != "READY":
+        return reply(409, {"error": "Recipe is not ready to publish yet."})
+    recipe = json.loads(item["recipe"])
+    thumb_key = None
+    thumb_data = body.get("thumb")
+    if isinstance(thumb_data, str) and thumb_data.startswith("data:image/jpeg;base64,"):
+        raw_bytes = base64.b64decode(thumb_data.split(",", 1)[1])
+        if 0 < len(raw_bytes) <= 500_000:
+            thumb_key = f"frames/{rid}/thumb.jpg"
+            s3().put_object(Bucket=os.environ["BUCKET"], Key=thumb_key, Body=raw_bytes, ContentType="image/jpeg")
+    if not thumb_key:
+        for step in recipe.get("steps", []):
+            if step.get("frame"):
+                thumb_key = step["frame"]
+                break
+    counts = {"said": 0, "shown": 0, "not_said": 0, "answered": 0}
+    for ing in recipe.get("ingredients", []):
+        if ing.get("corrected"):
+            counts["answered"] += 1
+        elif ing.get("quantity") is None:
+            counts["not_said"] += 1
+        elif ing.get("source") == "shown":
+            counts["shown"] += 1
+        elif ing.get("source") == "said":
+            counts["said"] += 1
+        else:
+            counts["not_said"] += 1
+    steps = recipe.get("steps", [])
+    duration_sec = max([int(s.get("end", 0)) for s in steps], default=0)
+    entry = {
+        "slug": rid,
+        "title": recipe.get("title", "Untitled recipe"),
+        "cook": recipe.get("cook") or {"name": "Home cook"},
+        "tags": [],
+        "duration_sec": duration_sec,
+        "thumbKey": thumb_key,
+        "counts": counts,
+        "video": {"kind": "file", "url": ""},
+    }
+    existing = table().get_item(Key={"pk": "GALLERY#INDEX"}).get("Item")
+    entries = [e for e in (existing.get("entries", []) if existing else []) if e.get("slug") != rid]
+    entries.insert(0, entry)
+    table().put_item(Item={"pk": "GALLERY#INDEX", "entries": entries[:24]})
+    return reply(200, {"published": True, "slug": rid})
+
 def route(event):
     method = event["requestContext"]["http"]["method"]
     if method == "OPTIONS":
@@ -143,6 +201,8 @@ def route(event):
         assert isinstance(body, dict)
     except (ValueError, AssertionError):
         return reply(400, {"error": "Invalid request."})
+    if method == "GET" and path == ["gallery"]:
+        return gallery_list()
     if method == "POST" and path == ["uploads"]:
         return upload(body)
     if len(path) < 2 or path[0] != "recipes" or not re.fullmatch(r"[0-9a-f]{16}", path[1]):
@@ -160,6 +220,8 @@ def route(event):
         return reply(403, {"error": "Only the person who uploaded this recipe can change it."})
     if method == "POST" and action == "process":
         return process(rid, item)
+    if method == "POST" and action == "publish":
+        return publish(rid, item, body)
     if method == "POST" and action == "updates":
         return add_update(rid, item, body)
     if method == "DELETE" and not action:

@@ -55,12 +55,15 @@ export function HomePage() {
             </div>
           </div>
 
-          {/* Empty Image Placeholder Box */}
+          {/* Cook with Dadi Hero Image */}
           <div className="lg:col-span-6">
-            <div
-              aria-label="Image placeholder"
-              className="min-h-[260px] rounded-card border border-rule bg-paper p-5 shadow-sticky sm:p-6"
-            />
+            <div className="overflow-hidden rounded-card border border-rule bg-paper shadow-sticky">
+              <img
+                src="/cook-with-dadi.jpg"
+                alt="Cook with Dadi"
+                className="h-full w-full object-cover"
+              />
+            </div>
           </div>
         </section>
 

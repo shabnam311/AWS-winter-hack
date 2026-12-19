@@ -121,6 +121,15 @@ export interface Translations {
   lookForThis: string
   statusLabels: Record<DisplayStatus, { label: string; shortLabel: string; explain: string }>
 
+  // Save to Homepage Prompt
+  savePromptTitle: string
+  savePromptDesc: string
+  savePromptYes: string
+  savePromptNo: string
+  savePromptSaving: string
+  savePromptSaved: string
+  savePromptViewHome: string
+
   // Dish titles (slug -> localized title)
   dishTitles: Record<string, string>
 }
@@ -222,6 +231,14 @@ const TRANSLATIONS: Record<Language, Translations> = {
       not_said: { label: 'Amount not told', shortLabel: 'missing', explain: 'The cook gave no amount. We did not guess. Ask the cook.' },
       answered: { label: 'The cook added this later', shortLabel: 'added later', explain: 'The cook answered this after the recipe was made.' },
     },
+
+    savePromptTitle: 'Save this recipe to the homepage?',
+    savePromptDesc: 'Add a recipe card with a video thumbnail to the homepage so anyone can open and cook it.',
+    savePromptYes: 'Yes, save to homepage',
+    savePromptNo: 'No, keep private',
+    savePromptSaving: 'Saving...',
+    savePromptSaved: 'Saved to the homepage!',
+    savePromptViewHome: 'View on homepage',
 
     dishTitles: {
       'butter-chicken': 'Butter Chicken (Murgh Makhani)',
@@ -329,6 +346,14 @@ const TRANSLATIONS: Record<Language, Translations> = {
       answered: { label: 'रसोइये ने बाद में जोड़ा', shortLabel: 'बाद में जोड़ा', explain: 'रेसिपी बनने के बाद रसोइये ने जवाब दिया।' },
     },
 
+    savePromptTitle: 'क्या इस रेसिपी को होमपेज पर सेव करें?',
+    savePromptDesc: 'वीडियो थंबनेल के साथ होमपेज पर एक नया रेसिपी बॉक्स जोड़ें ताकि कोई भी इसे देख और बना सके।',
+    savePromptYes: 'हाँ, होमपेज पर सेव करें',
+    savePromptNo: 'नहीं',
+    savePromptSaving: 'सेव हो रहा है...',
+    savePromptSaved: 'होमपेज पर सेव हो गई!',
+    savePromptViewHome: 'होमपेज पर देखें',
+
     dishTitles: {
       'butter-chicken': 'बटर चिकन (मुर्ग़ मखनी)',
       'hyderabadi-biryani': 'हैदराबादी चिकन दम बिरयानी',
@@ -434,6 +459,14 @@ const TRANSLATIONS: Record<Language, Translations> = {
       not_said: { label: 'مقدار نہیں بتائی', shortLabel: 'غائب', explain: 'مقدار نہیں بتائی گئی۔ ہم نے اندازہ نہیں لگایا۔' },
       answered: { label: 'باورچی نے بعد میں شامل کیا', shortLabel: 'بعد میں شامل', explain: 'ترکیب بننے کے بعد باورچی نے جواب دیا۔' },
     },
+
+    savePromptTitle: 'کیا اس ترکیب کو ہوم پیج پر محفوظ کریں؟',
+    savePromptDesc: 'ویڈیو تھمب نیل کے ساتھ ہوم پیج پر ایک نیا باکس شامل کریں تاکہ کوئی بھی اسے کھول کر پکا سکے۔',
+    savePromptYes: 'ہاں، ہوم پیج پر محفوظ کریں',
+    savePromptNo: 'نہیں',
+    savePromptSaving: 'محفوظ ہو رہا ہے...',
+    savePromptSaved: 'ہوم پیج پر محفوظ ہو گئی!',
+    savePromptViewHome: 'ہوم پیج پر دیکھیں',
 
     dishTitles: {
       'butter-chicken': 'بٹر چکن (مرغ مکھنی)',
@@ -541,6 +574,14 @@ const TRANSLATIONS: Record<Language, Translations> = {
       answered: { label: 'சமையல்காரர் பின்னர் சேர்த்தார்', shortLabel: 'பின்னர் சேர்த்தது', explain: 'குறிப்பு உருவாக்கப்பட்ட பிறகு சமையல்காரர் பதிலளித்தார்.' },
     },
 
+    savePromptTitle: 'இந்தச் சமையல் குறிப்பை முகப்புப் பக்கத்தில் சேமிக்கவா?',
+    savePromptDesc: 'வீடியோ படத்துடன் முகப்புப் பக்கத்தில் புதிய பெட்டியைச் சேர்க்கவும்.',
+    savePromptYes: 'ஆம், முகப்பில் சேமி',
+    savePromptNo: 'வேண்டாம்',
+    savePromptSaving: 'சேமிக்கிறது...',
+    savePromptSaved: 'முகப்புப் பக்கத்தில் சேமிக்கப்பட்டது!',
+    savePromptViewHome: 'முகப்பில் பார்க்கவும்',
+
     dishTitles: {
       'butter-chicken': 'பட்டர் சிக்கன் (முர்க் மக்னி)',
       'hyderabadi-biryani': 'ஹைதராபாத் சிக்கன் தம் பிரியாணி',
@@ -646,6 +687,14 @@ const TRANSLATIONS: Record<Language, Translations> = {
       not_said: { label: 'కొలత చెప్పలేదు', shortLabel: 'లేదు', explain: 'కొలత చెప్పలేదు. మేము ఊహించలేదు.' },
       answered: { label: 'వంటవారు తర్వాత చేర్చారు', shortLabel: 'తర్వాత చేర్చారు', explain: 'వంటకం తయారయ్యాక వంటవారు సమాధానం చెప్పారు.' },
     },
+
+    savePromptTitle: 'ఈ వంటకాన్ని హోమ్‌పేజీలో సేవ్ చేయాలా?',
+    savePromptDesc: 'వీడియో థంబ్‌నెయిల్‌తో హోమ్‌పేజీలో కొత్త బాక్స్‌ను జోడించండి.',
+    savePromptYes: 'అవును, హోమ్‌పేజీలో సేవ్ చేయండి',
+    savePromptNo: 'వద్దు',
+    savePromptSaving: 'సేవ్ అవుతోంది...',
+    savePromptSaved: 'హోమ్‌పేజీలో సేవ్ చేయబడింది!',
+    savePromptViewHome: 'హోమ్‌పేజీలో చూడండి',
 
     dishTitles: {
       'butter-chicken': 'బటర్ చికెన్ (ముర్గ్ మఖనీ)',
