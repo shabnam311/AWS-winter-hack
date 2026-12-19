@@ -81,32 +81,46 @@ export function UploadPage() {
 
     try {
       setStageLabel('Getting ready…')
+      const frameInterval = 4
       const totalSec = Math.min(Math.floor(durationSec ?? 0), MAX_DURATION_SECONDS)
       const frameSeconds: number[] = []
-      for (let s = 0; s <= totalSec && frameSeconds.length < 300; s += 2) {
+      for (let s = 0; s <= totalSec && frameSeconds.length < 300; s += frameInterval) {
         frameSeconds.push(s)
       }
       if (frameSeconds.length === 0) frameSeconds.push(0)
       const created = await createRecipe(frameSeconds, consentChecked)
 
       setStageLabel('Uploading cooking video…')
-      await uploadVideo(created.upload_url, file, (pct) => {
-        setProgressPct(pct)
-      })
+      const framesPromise =
+        created.frame_upload_urls && created.frame_upload_urls.length > 0
+          ? extractFrames(file, {
+              intervalSec: frameInterval,
+              width: 480,
+              quality: 0.7,
+              maxFrames: Math.min(300, created.frame_upload_urls.length),
+            })
+          : Promise.resolve([])
 
-      if (created.frame_upload_urls && created.frame_upload_urls.length > 0) {
-        setStageLabel('Preparing video frames…')
+      const [, frames] = await Promise.all([
+        uploadVideo(created.upload_url, file, (pct) => {
+          setProgressPct(pct)
+        }),
+        framesPromise,
+      ])
+
+      if (created.frame_upload_urls && frames.length > 0) {
+        setStageLabel('Uploading video frames…')
         setProgressPct(0)
-        const frames = await extractFrames(file, {
-          intervalSec: 2,
-          width: 640,
-          maxFrames: Math.min(300, created.frame_upload_urls.length),
-          onProgress: (done, total) =>
-            setProgressPct(Math.round((done / Math.max(1, total)) * 100)),
-        })
         const limit = Math.min(frames.length, created.frame_upload_urls.length)
-        for (let i = 0; i < limit; i += 1) {
-          await uploadFrame(created.frame_upload_urls[i], frames[i])
+        const batchSize = 6
+        for (let i = 0; i < limit; i += batchSize) {
+          const end = Math.min(limit, i + batchSize)
+          await Promise.all(
+            Array.from({ length: end - i }, (_, offset) =>
+              uploadFrame(created.frame_upload_urls![i + offset], frames[i + offset]),
+            ),
+          )
+          setProgressPct(Math.round((end / limit) * 100))
         }
       }
 
