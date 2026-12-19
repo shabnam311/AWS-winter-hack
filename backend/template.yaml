@@ -92,6 +92,8 @@ Resources:
                 - !Sub arn:aws:bedrock:*:${AWS::AccountId}:inference-profile/*
                 - arn:aws:bedrock:*::foundation-model/amazon.*
                 - arn:aws:bedrock:::foundation-model/amazon.*
+        - Statement:
+            - {Effect: Allow, Action: 'translate:TranslateText', Resource: '*'}
 
   Pipeline:
     Type: AWS::Serverless::StateMachine
@@ -117,7 +119,7 @@ Resources:
             Parameters:
               TranscriptionJobName.$: $$.Execution.Name
               IdentifyMultipleLanguages: true
-              LanguageOptions: [hi-IN, en-IN]
+              LanguageOptions: [hi-IN, en-IN, ta-IN, te-IN]
               Media:
                 MediaFileUri.$: States.Format('s3://${BucketName}/videos/{}.mp4', $.recipeId)
               OutputBucketName: ${BucketName}
@@ -125,7 +127,7 @@ Resources:
             ResultPath: null
             Catch: [{ErrorEquals: [States.ALL], ResultPath: $.error, Next: MarkFailed}]
             Next: Wait
-          Wait: {Type: Wait, Seconds: 15, Next: CheckJob}
+          Wait: {Type: Wait, Seconds: 5, Next: CheckJob}
           CheckJob:
             Type: Task
             Resource: arn:aws:states:::aws-sdk:transcribe:getTranscriptionJob

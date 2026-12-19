@@ -147,17 +147,17 @@ export function ProcessingPage({
                 </p>
               </div>
               <p className="mt-2 text-sm text-ink-muted">
-                Usually takes 1–2 minutes. Checking the video and building your
-                recipe now. Keep this tab open, or bookmark this page. You can
-                come back to this link.
+                {elapsedSec >= 240
+                  ? 'Still working. Longer videos take longer. You can leave this page open.'
+                  : 'Usually takes 1–2 minutes. Checking the video and building your recipe now. Keep this tab open, or bookmark this page. You can come back to this link.'}
               </p>
             </div>
           ) : (
             <>
               <p className="mt-2 text-sm text-ink-muted">
-                Usually takes 1–2 minutes. We never guess missing quantities—any
-                vague moment is kept honest for the cook. Keep this tab open, or
-                bookmark this page. You can come back to this link.
+                {elapsedSec >= 240
+                  ? 'Still working. Longer videos take longer. You can leave this page open.'
+                  : 'Usually takes 1–2 minutes. We never guess missing quantities—any vague moment is kept honest for the cook. Keep this tab open, or bookmark this page. You can come back to this link.'}
               </p>
 
               <ol className="mt-7 space-y-5" aria-label="Processing stages">

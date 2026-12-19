@@ -19,7 +19,7 @@ FAKE = Recipe(title="Halwa", ingredients=[
     Ingredient(name="ghee", her_words="thoda sa ghee", segments=[0], quantity="1 tablespoon"),
     Ingredient(name="milk", her_words="ek glass doodh", segments=[1], quantity="1 glass"),
     Ingredient(name="saffron", her_words="kesar daalo", segments=[1], quantity="a pinch")],
-    steps=[Step(text_en="Add 2 tablespoons ghee", text_hi="घी डालें", checks=[], segments=[0],
+    steps=[Step(text_en="Add 2 tablespoons ghee", checks=[], segments=[0],
                 timer_seconds=60)],
     questions=[Question(text="How much ghee?", ingredient=0)])
 
@@ -57,8 +57,9 @@ def test_whole_journey(aws, monkeypatch):
     assert call("POST", f"/recipes/{rid}/process", key=key)[0] == 202
     assert call("POST", f"/recipes/{rid}/process", key=key)[1]["status"] == "PROCESSING"
 
-    monkeypatch.setattr(pipeline, "ask", lambda c, schema, system=None:
+    monkeypatch.setattr(pipeline, "ask", lambda c, schema, system=None, **kw:
                         FAKE if schema is Recipe else Gesture(image=2, note="A small spoonful."))
+    monkeypatch.setattr(pipeline, "translate_doc", lambda doc: None)   # Amazon Translate is not mocked
     pipeline.handler({"recipeId": rid}, None)
     ghee, milk, saffron = call("GET", f"/recipes/{rid}")[1]["recipe"]["ingredients"]
     assert ghee["quantity"] is None and ghee["source"] == "shown"         # invented amount removed
@@ -84,3 +85,29 @@ def test_number_check():
     assert checks.invented("add one cup milk", "doodh dalo") == {1.0}
     assert not checks.invented("1 glass", "ek glass doodh")
     assert not checks.invented("Add one more stir", "stir it")
+
+def test_translate_doc_adds_languages_and_keeps_quotes(monkeypatch):
+    class FakeTranslate:
+        def translate_text(self, Text, SourceLanguageCode, TargetLanguageCode):
+            return {"TranslatedText": "\n".join(f"[{TargetLanguageCode}] {t}" for t in Text.split("\n"))}
+    real = boto3.client
+    monkeypatch.setattr(pipeline.boto3, "client",
+                        lambda name, *a, **k: FakeTranslate() if name == "translate" else real(name, *a, **k))
+    doc = {"ingredients": [{"name": "ghee", "her_words": "thoda sa ghee"}],
+           "steps": [{"text_en": "Heat the ghee", "checks": ["it smells nutty", "it shines"]}],
+           "warnings": []}
+    pipeline.translate_doc(doc)
+    assert doc["ingredients"][0]["name_ta"] == "[ta] ghee"
+    assert doc["steps"][0]["text_ur"] == "[ur] Heat the ghee"
+    assert doc["steps"][0]["checks_te"] == ["[te] it smells nutty", "[te] it shines"]
+    assert doc["ingredients"][0]["her_words"] == "thoda sa ghee"      # quote untouched
+    assert doc["warnings"] == []
+
+def test_translate_failure_falls_back_with_warning(monkeypatch):
+    class Broken:
+        def translate_text(self, **kw):
+            raise RuntimeError("no translate")
+    monkeypatch.setattr(pipeline.boto3, "client", lambda name, *a, **k: Broken())
+    doc = {"ingredients": [], "steps": [{"text_en": "Stir", "checks": []}], "warnings": []}
+    pipeline.translate_doc(doc)
+    assert len(doc["warnings"]) == 4 and "text_ta" not in doc["steps"][0]

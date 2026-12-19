@@ -9,7 +9,6 @@ class Ingredient(BaseModel):
 
 class Step(BaseModel):
     text_en: str
-    text_hi: str
     checks: list[str] = Field(description="signs she gave that the step is done; empty if none")
     segments: list[int]
     timer_seconds: Optional[int] = Field(None, description="only if she said a duration")

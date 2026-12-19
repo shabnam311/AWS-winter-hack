@@ -81,10 +81,11 @@ export function UploadPage() {
 
     try {
       setStageLabel('Getting ready…')
+      const MAX_FRAMES = 24
       const totalSec = Math.min(Math.floor(durationSec ?? 0), MAX_DURATION_SECONDS)
-      const frameInterval = Math.max(10, Math.ceil(Math.max(1, totalSec) / 10))
+      const frameInterval = Math.max(4, Math.ceil(Math.max(1, totalSec) / MAX_FRAMES))
       const frameSeconds: number[] = []
-      for (let s = 0; s <= totalSec && frameSeconds.length < 10; s += frameInterval) {
+      for (let s = 0; s <= totalSec && frameSeconds.length < MAX_FRAMES; s += frameInterval) {
         frameSeconds.push(s)
       }
       if (frameSeconds.length === 0) frameSeconds.push(0)
@@ -97,7 +98,7 @@ export function UploadPage() {
               intervalSec: frameInterval,
               width: 360,
               quality: 0.6,
-              maxFrames: Math.min(10, created.frame_upload_urls.length),
+              maxFrames: Math.min(MAX_FRAMES, created.frame_upload_urls.length),
             }).catch(() => [] as Blob[])
           : Promise.resolve([] as Blob[])
 
@@ -247,6 +248,21 @@ export function UploadPage() {
                 </span>
               )}
             </label>
+
+            {file && file.size > 100 * 1024 * 1024 && (
+              <div
+                role="note"
+                className="mt-3 flex items-start gap-2.5 rounded-control border border-amber-border bg-amber-surface p-3.5 text-sm text-ink"
+              >
+                <AlertIcon className="mt-0.5 h-5 w-5 shrink-0 text-gajar" />
+                <p>
+                  This file is{' '}
+                  <strong>{(file.size / (1024 * 1024)).toFixed(0)} MB</strong>.
+                  Large videos take longer to upload. Recording at 720p (2–3
+                  minutes) is much faster.
+                </p>
+              </div>
+            )}
 
             {isTooLong && durationSec !== null && (
               <div

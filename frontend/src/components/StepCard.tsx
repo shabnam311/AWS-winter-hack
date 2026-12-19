@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { captureFrameAt } from '../lib/extractFrames'
 import { formatDurationVerbose, formatTimestamp } from '../lib/format'
-import { getStepChecks, getStepText } from '../lib/i18n'
+import { getStepChecks, getStepText, useI18n } from '../lib/i18n'
 import { scaleIngredient } from '../lib/scale'
 import { DISPLAY_STATUS_META, getDisplayStatus } from '../lib/status'
 import type { Ingredient, Language, RecipeVideo, Step } from '../types'
@@ -31,6 +31,7 @@ export function StepCard({
   scale,
   onSeek,
 }: StepCardProps) {
+  const { t } = useI18n()
   const stepText = getStepText(step, language)
   const stepLabel = `Step ${index + 1}`
   const checksList = getStepChecks(step, language)
@@ -115,7 +116,7 @@ export function StepCard({
 
       {hasNotSaidAmount && stepIngredients.length === 0 && (
         <p className="mt-3 inline-flex items-center rounded-pill bg-unknown-soft px-3 py-1 text-xs font-semibold text-unknown">
-          Amount not said by the cook
+          {t.stepOneAmountMissing}
         </p>
       )}
 
@@ -176,22 +177,27 @@ export function StepCard({
       )}
 
       {checksList.length > 0 && (
-        <ul className="mt-3 space-y-1.5 border-t border-rule/70 pt-3">
-          {checksList.map((check, i) => (
-            <li
-              key={i}
-              className={`flex items-start gap-2 text-sm text-ink-muted ${
-                language === 'hi' && step.checks_hi?.length ? 'font-hindi' : ''
-              }`}
-            >
-              <span
-                aria-hidden="true"
-                className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-pill bg-said"
-              />
-              <span>{check}</span>
-            </li>
-          ))}
-        </ul>
+        <div className="mt-3.5 rounded-control border border-said/35 bg-said-soft/45 p-3.5">
+          <p className="text-xs font-bold uppercase tracking-wider text-said">
+            {t.lookForThis}
+          </p>
+          <ul className="mt-2 space-y-1.5">
+            {checksList.map((check, i) => (
+              <li
+                key={i}
+                className={`flex items-start gap-2 text-sm font-medium text-ink ${
+                  language === 'hi' && step.checks_hi?.length ? 'font-hindi' : ''
+                }`}
+              >
+                <span
+                  aria-hidden="true"
+                  className="mt-1.5 h-2 w-2 shrink-0 rounded-pill bg-said"
+                />
+                <span>{check}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
     </article>
   )

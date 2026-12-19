@@ -29,7 +29,7 @@ export function IngredientCard({
   onSeek,
   onSubmitAnswer,
 }: IngredientCardProps) {
-  const { lang } = useI18n()
+  const { lang, t } = useI18n()
   const displayName = getIngredientName(ingredient, lang)
   const [askOpen, setAskOpen] = useState(false)
   const [answerText, setAnswerText] = useState('')
@@ -100,17 +100,18 @@ export function IngredientCard({
                   </span>
                 </>
               ) : displayStatus === 'not_said' || scaledText === null ? (
-                <div className="flex flex-wrap items-center gap-3">
-                  <span className="text-base font-semibold text-unknown">
-                    Not said
-                  </span>
+                <div className="mt-1 w-full rounded-control border-2 border-dashed border-unknown/60 bg-unknown-soft px-4 py-3">
+                  <p className="text-lg font-bold text-ink">
+                    {t.howMuchMissing} <span aria-hidden="true">❓</span>
+                  </p>
+                  <p className="text-sm text-ink-muted">{t.cookDidNotTell}</p>
                   {linkedQuestion && !linkedQuestion.answered && (
                     <button
                       type="button"
                       onClick={() => setAskOpen((open) => !open)}
-                      className="no-print inline-flex min-h-12 items-center rounded-pill border border-gajar bg-gajar-soft px-3.5 text-sm font-semibold text-ink hover:bg-gajar"
+                      className="no-print mt-2.5 inline-flex min-h-12 items-center rounded-pill border border-gajar bg-gajar-soft px-4 text-sm font-semibold text-ink hover:bg-gajar"
                     >
-                      {askOpen ? 'Close' : 'Ask the cook'}
+                      {askOpen ? t.closeBtn : t.askTheCookBtn}
                     </button>
                   )}
                 </div>

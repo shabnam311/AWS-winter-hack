@@ -1,4 +1,5 @@
 import json, logging, os
+from concurrent.futures import ThreadPoolExecutor
 import boto3
 from botocore.config import Config
 from strands import Agent
@@ -25,12 +26,12 @@ def s3():
 def table():
     return boto3.resource("dynamodb").Table(os.environ["TABLE"])
 
-def ask(content, schema, system=None, max_tokens=8000):
+def ask(content, schema, system=None, max_tokens=8000, timeout=30):
     model = BedrockModel(
         model_id=os.environ["MODEL_ID"],
         temperature=0.1,
         max_tokens=max_tokens,
-        boto_client_config=Config(read_timeout=30, retries={"max_attempts": 2}),
+        boto_client_config=Config(read_timeout=timeout, retries={"max_attempts": 2}),
     )
     agent = Agent(model=model, system_prompt=system, callback_handler=None)
     return agent(content, structured_output_model=schema).structured_output
@@ -103,7 +104,7 @@ def verify(recipe, lines, frames):
     for step in doc["steps"]:
         step["start"], step["end"], said = span(sorted(step["segments"]))
         step["needs_review"] = not said or bool(invented(
-            " ".join([step["text_en"], step["text_hi"], *step["checks"]]), transcript))
+            " ".join([step["text_en"], *step["checks"]]), transcript))
         if step["timer_seconds"] and not any(w in " ".join(said).lower() for w in
                                              ("minute", "second", "hour", "मिनट", "सेकंड", "घंटे")):
             step["timer_seconds"] = None
@@ -111,22 +112,81 @@ def verify(recipe, lines, frames):
         step["frame"] = min(near)[1] if near else None
 
     targets = [i for i in doc["ingredients"] if i["source"] == "not_said" and i["verified"]][:4]
-    for idx, ing in enumerate(targets):
+    def look(ing):
         first = lines[min(i for i in ing["segments"] if 0 <= i < len(lines))]
+        return find_gesture(frames, ing["name"], ing["her_words"], first[0], first[1])
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        jobs = [(ing, pool.submit(look, ing)) for ing in targets]
+    for ing, job in jobs:
         try:
-            gesture = find_gesture(frames, ing["name"], ing["her_words"], first[0], first[1])
-        except Exception as exc:
+            gesture = job.result()
+        except Exception:
             log.exception("vision failed")
             warnings.append(f"Could not check the video for {ing['name']}")
-            if "ThrottlingException" in str(exc) or "ModelThrottledException" in type(exc).__name__:
-                for rest in targets[idx + 1:]:
-                    warnings.append(f"Could not check the video for {rest['name']}")
-                break
             continue
         if gesture:
             ing.update(source="shown", gesture=gesture)
     doc["warnings"] = warnings
     return doc
+
+LANGUAGES = {"hi": "Hindi", "ta": "Tamil", "te": "Telugu", "ur": "Urdu"}
+
+def translate_lines(lines, lang):
+    """Amazon Translate, one call per ~8 KB. Returns None if the line count does not match."""
+    client = boto3.client("translate")
+    groups, group, size = [], [], 0
+    for line in lines:
+        n = len(line.encode()) + 1
+        if group and size + n > 8000:
+            groups.append(group)
+            group, size = [], 0
+        group.append(line)
+        size += n
+    if group:
+        groups.append(group)
+    out = []
+    for g in groups:
+        got = client.translate_text(Text="\n".join(g), SourceLanguageCode="en",
+                                    TargetLanguageCode=lang)["TranslatedText"].split("\n")
+        if len(got) != len(g):
+            return None
+        out += got
+    return out
+
+def translate_doc(doc):
+    """Add Hindi, Tamil, Telugu and Urdu text. The cook's own quotes are never translated."""
+    lines, slots = [], []
+    def add(text, target, key):
+        lines.append(" ".join(str(text).split()))
+        slots.append((target, key))
+    for ing in doc["ingredients"]:
+        add(ing["name"], ing, "name_{}")
+    for step in doc["steps"]:
+        add(step["text_en"], step, "text_{}")
+    check_slots = []
+    for step in doc["steps"]:
+        for c in step["checks"]:
+            lines.append(" ".join(c.split()))
+            check_slots.append(step)
+    def run(lang):
+        return lang, translate_lines(lines, lang)
+    with ThreadPoolExecutor(max_workers=len(LANGUAGES)) as pool:
+        futures = {lang: pool.submit(run, lang) for lang in LANGUAGES}
+    for lang, fut in futures.items():
+        try:
+            _, got = fut.result()
+        except Exception:
+            log.exception("translate failed")
+            got = None
+        if not got:
+            doc["warnings"].append(f"Could not translate to {LANGUAGES[lang]}. Showing English.")
+            continue
+        for (target, key), text in zip(slots, got):
+            target[key.format(lang)] = text
+        rest = iter(got[len(slots):])
+        for step in doc["steps"]:
+            if step["checks"]:
+                step[f"checks_{lang}"] = [next(rest) for _ in step["checks"]]
 
 def set_fields(rid, **fields):
     table().update_item(
@@ -144,9 +204,10 @@ def handler(event, _context):
         set_fields(rid, error="We could not hear any speech in this video.")
         raise ValueError("empty transcript")
     text = "\n".join(f"[{i}] {t}" for i, (_, _, t) in enumerate(lines))
-    recipe = ask(f"<transcript>\n{text}\n</transcript>", Recipe, system=RULES)
+    recipe = ask(f"<transcript>\n{text}\n</transcript>", Recipe, system=RULES, timeout=150)
     set_fields(rid, stage="LOOKING")
     doc = verify(recipe, lines, list_frames(rid))
+    translate_doc(doc)
     set_fields(rid, status="READY", recipe=json.dumps(doc, ensure_ascii=False))
     log.info(json.dumps({"recipeId": rid, "ingredients": len(doc["ingredients"]),
                          "warnings": len(doc["warnings"])}))

@@ -12,7 +12,7 @@ with open(sys.argv[1], encoding="utf-8") as f:
 text = "\n".join(f"[{i}] {t}" for i, (_, _, t) in enumerate(lines))
 print("WHAT TRANSCRIBE HEARD\n" + text)
 
-recipe = pipeline.ask(f"<transcript>\n{text}\n</transcript>", Recipe, system=pipeline.RULES)
+recipe = pipeline.ask(f"<transcript>\n{text}\n</transcript>", Recipe, system=pipeline.RULES, timeout=150)
 result = pipeline.verify(recipe, lines, frames=[])
 with open("result.json", "w", encoding="utf-8") as f:
     json.dump(result, f, ensure_ascii=False, indent=2)

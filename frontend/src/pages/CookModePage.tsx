@@ -490,12 +490,15 @@ export function CookModePage() {
 
           {/* Knuckle-friendly Done-Check Cards (>= 56px tall) */}
           {checksList.length > 0 && (
-            <section aria-labelledby="checks-heading" className="mt-8">
+            <section
+              aria-labelledby="checks-heading"
+              className="mt-8 rounded-card border border-said/35 bg-said-soft/35 p-4 sm:p-5"
+            >
               <h2
                 id="checks-heading"
-                className="text-sm font-semibold uppercase tracking-wider text-ink-muted"
+                className="text-sm font-bold uppercase tracking-wider text-said"
               >
-                How to know it’s ready (tap to check off)
+                {t.lookForThis}
               </h2>
               <div className="mt-3 space-y-3">
                 {checksList.map((checkText, idx) => {

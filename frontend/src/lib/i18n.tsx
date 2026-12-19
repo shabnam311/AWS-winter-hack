@@ -113,6 +113,12 @@ export interface Translations {
   trustWhatMean: string
   trustTapColour: string
   trustShowAll: string
+  howMuchMissing: string
+  cookDidNotTell: string
+  askTheCookBtn: string
+  closeBtn: string
+  stepOneAmountMissing: string
+  lookForThis: string
   statusLabels: Record<DisplayStatus, { label: string; shortLabel: string; explain: string }>
 
   // Dish titles (slug -> localized title)
@@ -199,16 +205,22 @@ const TRANSLATIONS: Record<Language, Translations> = {
     stepsLabel: 'Steps',
     stepsSubtitle: 'Tap any step to watch the clip',
     trustEveryAmount: 'Every amount in this recipe comes from the cook.',
-    trustNotSaidSummary: 'not said. We did not guess.',
-    trustSeeQuestions: 'See the questions ↓',
+    trustNotSaidSummary: 'amounts are missing. We did not guess.',
+    trustSeeQuestions: 'Ask the cook below ↓',
     trustWhatMean: 'What do these labels mean?',
     trustTapColour: 'Tap a colour to show only those ingredients.',
     trustShowAll: 'Show all',
+    howMuchMissing: 'How much?',
+    cookDidNotTell: 'The cook did not tell us the amount.',
+    askTheCookBtn: 'Ask the cook',
+    closeBtn: 'Close',
+    stepOneAmountMissing: 'One amount is missing',
+    lookForThis: 'Look for this',
     statusLabels: {
-      said: { label: 'Cook said', shortLabel: 'said', explain: 'The cook said this amount out loud.' },
-      shown: { label: 'Shown on video', shortLabel: 'shown', explain: 'The cook did not say it, but their hand or spoon shows it.' },
-      not_said: { label: 'Not said', shortLabel: 'not said', explain: 'The cook gave no amount. We did not guess. Ask the cook.' },
-      answered: { label: 'Added by the cook', shortLabel: 'added later', explain: 'The cook answered this after the recipe was made.' },
+      said: { label: 'The cook told us this', shortLabel: 'told by cook', explain: 'The cook said this amount out loud.' },
+      shown: { label: 'Seen in the video', shortLabel: 'seen', explain: 'The cook did not say it, but their hand or spoon shows it.' },
+      not_said: { label: 'Amount not told', shortLabel: 'missing', explain: 'The cook gave no amount. We did not guess. Ask the cook.' },
+      answered: { label: 'The cook added this later', shortLabel: 'added later', explain: 'The cook answered this after the recipe was made.' },
     },
 
     dishTitles: {
@@ -299,16 +311,22 @@ const TRANSLATIONS: Record<Language, Translations> = {
     stepsLabel: 'चरण',
     stepsSubtitle: 'क्लिप देखने के लिए किसी भी चरण पर टैप करें',
     trustEveryAmount: 'इस रेसिपी की हर मात्रा रसोइये ने खुद बताई है।',
-    trustNotSaidSummary: 'नहीं बताया गया। हमने अंदाज़ा नहीं लगाया।',
-    trustSeeQuestions: 'सवाल देखें ↓',
+    trustNotSaidSummary: 'मात्राएँ नहीं बताई गई हैं। हमने अंदाज़ा नहीं लगाया।',
+    trustSeeQuestions: 'नीचे रसोइये से पूछें ↓',
     trustWhatMean: 'इन लेबल का क्या मतलब है?',
     trustTapColour: 'केवल वही सामग्री देखने के लिए रंग पर टैप करें।',
     trustShowAll: 'सभी दिखाएँ',
+    howMuchMissing: 'कितना डालें?',
+    cookDidNotTell: 'रसोइये ने मात्रा नहीं बताई।',
+    askTheCookBtn: 'रसोइये से पूछें',
+    closeBtn: 'बंद करें',
+    stepOneAmountMissing: 'एक मात्रा गायब है',
+    lookForThis: 'इस पर ध्यान दें',
     statusLabels: {
-      said: { label: 'रसोइये ने कहा', shortLabel: 'कहा', explain: 'रसोइये ने यह मात्रा बोलकर बताई।' },
-      shown: { label: 'वीडियो में दिखाया', shortLabel: 'दिखाया', explain: 'रसोइये ने बोला नहीं, पर हाथ या चम्मच से दिखाया।' },
-      not_said: { label: 'नहीं बताया', shortLabel: 'नहीं बताया', explain: 'मात्रा नहीं बताई गई। हमने अंदाज़ा नहीं लगाया।' },
-      answered: { label: 'रसोइये ने जोड़ा', shortLabel: 'बाद में जोड़ा', explain: 'रेसिपी बनने के बाद रसोइये ने जवाब दिया।' },
+      said: { label: 'रसोइये ने बताया', shortLabel: 'बताया', explain: 'रसोइये ने यह मात्रा बोलकर बताई।' },
+      shown: { label: 'वीडियो में दिखा', shortLabel: 'दिखा', explain: 'रसोइये ने बोला नहीं, पर हाथ या चम्मच से दिखाया।' },
+      not_said: { label: 'मात्रा नहीं बताई', shortLabel: 'गायब', explain: 'मात्रा नहीं बताई गई। हमने अंदाज़ा नहीं लगाया।' },
+      answered: { label: 'रसोइये ने बाद में जोड़ा', shortLabel: 'बाद में जोड़ा', explain: 'रेसिपी बनने के बाद रसोइये ने जवाब दिया।' },
     },
 
     dishTitles: {
@@ -399,16 +417,22 @@ const TRANSLATIONS: Record<Language, Translations> = {
     stepsLabel: 'مراحل',
     stepsSubtitle: 'کلپ دیکھنے کے لیے کسی بھی مرحلے پر ٹیپ کریں',
     trustEveryAmount: 'اس ترکیب کی ہر مقدار باورچی نے خود بتائی ہے۔',
-    trustNotSaidSummary: 'نہیں بتایا گیا۔ ہم نے اندازہ نہیں لگایا۔',
-    trustSeeQuestions: 'سوالات دیکھیں ↓',
+    trustNotSaidSummary: 'مقداریں نہیں بتائی گئیں۔ ہم نے اندازہ نہیں لگایا۔',
+    trustSeeQuestions: 'نیچے باورچی سے پوچھیں ↓',
     trustWhatMean: 'ان لیبلز کا کیا مطلب ہے؟',
     trustTapColour: 'صرف وہ اجزاء دیکھنے کے لیے رنگ پر ٹیپ کریں۔',
     trustShowAll: 'سب دکھائیں',
+    howMuchMissing: 'کتنا ڈالیں؟',
+    cookDidNotTell: 'باورچی نے مقدار نہیں بتائی۔',
+    askTheCookBtn: 'باورچی سے پوچھیں',
+    closeBtn: 'بند کریں',
+    stepOneAmountMissing: 'ایک مقدار غائب ہے',
+    lookForThis: 'اس پر دھیان دیں',
     statusLabels: {
-      said: { label: 'باورچی نے کہا', shortLabel: 'کہا', explain: 'باورچی نے یہ مقدار بول کر بتائی۔' },
-      shown: { label: 'ویڈیو میں دکھایا', shortLabel: 'دکھایا', explain: 'باورچی نے بولا نہیں، مگر ہاتھ یا چمچ سے دکھایا۔' },
-      not_said: { label: 'نہیں بتایا', shortLabel: 'نہیں بتایا', explain: 'مقدار نہیں بتائی گئی۔ ہم نے اندازہ نہیں لگایا۔' },
-      answered: { label: 'باورچی نے شامل کیا', shortLabel: 'بعد میں شامل', explain: 'ترکیب بننے کے بعد باورچی نے جواب دیا۔' },
+      said: { label: 'باورچی نے بتایا', shortLabel: 'بتایا', explain: 'باورچی نے یہ مقدار بول کر بتائی۔' },
+      shown: { label: 'ویڈیو میں نظر آیا', shortLabel: 'نظر آیا', explain: 'باورچی نے بولا نہیں، مگر ہاتھ یا چمچ سے دکھایا۔' },
+      not_said: { label: 'مقدار نہیں بتائی', shortLabel: 'غائب', explain: 'مقدار نہیں بتائی گئی۔ ہم نے اندازہ نہیں لگایا۔' },
+      answered: { label: 'باورچی نے بعد میں شامل کیا', shortLabel: 'بعد میں شامل', explain: 'ترکیب بننے کے بعد باورچی نے جواب دیا۔' },
     },
 
     dishTitles: {
@@ -499,16 +523,22 @@ const TRANSLATIONS: Record<Language, Translations> = {
     stepsLabel: 'படிகள்',
     stepsSubtitle: 'வீடியோவைப் பார்க்க எந்தப் படியையும் தட்டவும்',
     trustEveryAmount: 'இந்தச் சமையலின் ஒவ்வொரு அளவும் சமையல்காரரிடமிருந்து வந்தது.',
-    trustNotSaidSummary: 'சொல்லப்படவில்லை. நாங்கள் ஊகிக்கவில்லை.',
-    trustSeeQuestions: 'கேள்விகளைப் பார்க்க ↓',
+    trustNotSaidSummary: 'அளவுகள் சொல்லப்படவில்லை. நாங்கள் ஊகிக்கவில்லை.',
+    trustSeeQuestions: 'கீழே சமையல்காரரிடம் கேளுங்கள் ↓',
     trustWhatMean: 'இந்த லேபிள்களின் அர்த்தம் என்ன?',
     trustTapColour: 'அந்தப் பொருட்களை மட்டும் காண நிறத்தைத் தட்டவும்.',
     trustShowAll: 'அனைத்தையும் காட்டு',
+    howMuchMissing: 'எவ்வளவு?',
+    cookDidNotTell: 'சமையல்காரர் அளவைச் சொல்லவில்லை.',
+    askTheCookBtn: 'சமையல்காரரிடம் கேளுங்கள்',
+    closeBtn: 'மூடு',
+    stepOneAmountMissing: 'ஒரு அளவு இல்லை',
+    lookForThis: 'இதைக் கவனியுங்கள்',
     statusLabels: {
-      said: { label: 'சமையல்காரர் சொன்னது', shortLabel: 'சொன்னது', explain: 'சமையல்காரர் இந்த அளவை வாய்மொழியாகச் சொன்னார்.' },
-      shown: { label: 'வீடியோவில் காட்டியது', shortLabel: 'காட்டியது', explain: 'சொல்லவில்லை, ஆனால் கை அல்லது கரண்டியால் காட்டினார்.' },
-      not_said: { label: 'சொல்லவில்லை', shortLabel: 'சொல்லவில்லை', explain: 'அளவு சொல்லப்படவில்லை. நாங்கள் ஊகிக்கவில்லை.' },
-      answered: { label: 'சமையல்காரர் சேர்த்தது', shortLabel: 'பின்னர் சேர்த்தது', explain: 'குறிப்பு உருவாக்கப்பட்ட பிறகு சமையல்காரர் பதிலளித்தார்.' },
+      said: { label: 'சமையல்காரர் சொன்னார்', shortLabel: 'சொன்னது', explain: 'சமையல்காரர் இந்த அளவை வாய்மொழியாகச் சொன்னார்.' },
+      shown: { label: 'வீடியோவில் தெரிகிறது', shortLabel: 'தெரிகிறது', explain: 'சொல்லவில்லை, ஆனால் கை அல்லது கரண்டியால் காட்டினார்.' },
+      not_said: { label: 'அளவு சொல்லப்படவில்லை', shortLabel: 'இல்லை', explain: 'அளவு சொல்லப்படவில்லை. நாங்கள் ஊகிக்கவில்லை.' },
+      answered: { label: 'சமையல்காரர் பின்னர் சேர்த்தார்', shortLabel: 'பின்னர் சேர்த்தது', explain: 'குறிப்பு உருவாக்கப்பட்ட பிறகு சமையல்காரர் பதிலளித்தார்.' },
     },
 
     dishTitles: {
@@ -599,16 +629,22 @@ const TRANSLATIONS: Record<Language, Translations> = {
     stepsLabel: 'దశలు',
     stepsSubtitle: 'క్లిప్ చూడటానికి ఏదైనా దశపై నొక్కండి',
     trustEveryAmount: 'ఈ వంటకంలోని ప్రతి కొలత వంటవారి నుండే వచ్చింది.',
-    trustNotSaidSummary: 'చెప్పలేదు. మేము ఊహించలేదు.',
-    trustSeeQuestions: 'ప్రశ్నలు చూడండి ↓',
+    trustNotSaidSummary: 'కొలతలు చెప్పలేదు. మేము ఊహించలేదు.',
+    trustSeeQuestions: 'క్రింద వంటవారిని అడగండి ↓',
     trustWhatMean: 'ఈ లేబుల్స్ అర్థం ఏమిటి?',
     trustTapColour: 'ఆ పదార్థాలను మాత్రమే చూడటానికి రంగుపై నొక్కండి.',
     trustShowAll: 'అన్నీ చూపించు',
+    howMuchMissing: 'ఎంత వేయాలి?',
+    cookDidNotTell: 'వంటవారు కొలత చెప్పలేదు.',
+    askTheCookBtn: 'వంటవారిని అడగండి',
+    closeBtn: 'మూసివేయండి',
+    stepOneAmountMissing: 'ఒక కొలత లేదు',
+    lookForThis: 'దీన్ని గమనించండి',
     statusLabels: {
       said: { label: 'వంటవారు చెప్పారు', shortLabel: 'చెప్పారు', explain: 'వంటవారు ఈ కొలతను మాటల్లో చెప్పారు.' },
-      shown: { label: 'వీడియోలో చూపించారు', shortLabel: 'చూపించారు', explain: 'చెప్పలేదు కానీ చేతితో లేదా గరిటెతో చూపించారు.' },
-      not_said: { label: 'చెప్పలేదు', shortLabel: 'చెప్పలేదు', explain: 'కొలత చెప్పలేదు. మేము ఊహించలేదు.' },
-      answered: { label: 'వంటవారు చేర్చారు', shortLabel: 'తర్వాత చేర్చారు', explain: 'వంటకం తయారయ్యాక వంటవారు సమాధానం చెప్పారు.' },
+      shown: { label: 'వీడియోలో కనిపించింది', shortLabel: 'కనిపించింది', explain: 'చెప్పలేదు కానీ చేతితో లేదా గరిటెతో చూపించారు.' },
+      not_said: { label: 'కొలత చెప్పలేదు', shortLabel: 'లేదు', explain: 'కొలత చెప్పలేదు. మేము ఊహించలేదు.' },
+      answered: { label: 'వంటవారు తర్వాత చేర్చారు', shortLabel: 'తర్వాత చేర్చారు', explain: 'వంటకం తయారయ్యాక వంటవారు సమాధానం చెప్పారు.' },
     },
 
     dishTitles: {
