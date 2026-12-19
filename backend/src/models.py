@@ -20,6 +20,7 @@ class Question(BaseModel):
 
 class Recipe(BaseModel):
     title: str
+    servings: Optional[int] = Field(None, description="estimated number of people this serves, from what she said or the ingredient amounts")
     ingredients: list[Ingredient]
     steps: list[Step]
     questions: list[Question]
@@ -27,3 +28,4 @@ class Recipe(BaseModel):
 class Gesture(BaseModel):
     image: Optional[int] = Field(None, description="1-based image that best shows the amount, or null")
     note: str = ""
+    estimated_quantity: Optional[str] = Field(None, description="rough visual estimate like '~2 tbsp' or '~1/2 cup' if clearly visible, else null")

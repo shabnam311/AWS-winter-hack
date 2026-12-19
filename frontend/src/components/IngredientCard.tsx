@@ -99,6 +99,10 @@ export function IngredientCard({
                     {scaledText ?? ingredient.corrected.value}
                   </span>
                 </>
+              ) : displayStatus === 'shown' && scaledText === null ? (
+                <span className="text-base font-semibold text-shown">
+                  {t.statusLabels.shown.label}
+                </span>
               ) : displayStatus === 'not_said' || scaledText === null ? (
                 <div className="mt-1 w-full rounded-control border-2 border-dashed border-unknown/60 bg-unknown-soft px-4 py-3">
                   <p className="text-lg font-bold text-ink">
