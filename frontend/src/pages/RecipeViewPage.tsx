@@ -36,7 +36,6 @@ export function RecipeViewPage({
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
   const videoPlayerRef = useRef<VideoPlayerHandle | null>(null)
-  const stepsSectionRef = useRef<HTMLElement | null>(null)
 
   const [storedLanguage, setStoredLanguage] = useState<Language>(() =>
     getStoredLanguage(),
@@ -116,10 +115,6 @@ export function RecipeViewPage({
     videoPlayerRef.current?.seekTo(seconds)
   }
 
-  const handleJumpToSteps = () => {
-    stepsSectionRef.current?.scrollIntoView({ behavior: 'smooth' })
-  }
-
   const handleShare = async () => {
     const shareUrl = window.location.href
     try {
@@ -192,18 +187,11 @@ export function RecipeViewPage({
             </h1>
           </div>
 
-          <div className="no-print flex flex-wrap items-center gap-2.5">
+          <div className="no-print flex flex-wrap items-center gap-3">
             <LanguageToggle
               language={language}
               onChange={handleLanguageChange}
             />
-            <button
-              type="button"
-              onClick={handleJumpToSteps}
-              className="inline-flex min-h-12 items-center rounded-pill border border-rule bg-paper px-4 text-sm font-semibold text-ink hover:bg-paper-warm"
-            >
-              Jump to steps
-            </button>
             <button
               type="button"
               onClick={() => void handleShare()}
@@ -242,10 +230,6 @@ export function RecipeViewPage({
             <strong className="font-semibold">Ingredients:</strong>{' '}
             {recipe.ingredients.length}
           </span>
-          <span>
-            <strong className="font-semibold">Language:</strong>{' '}
-            {language === 'hi' ? 'हिन्दी' : 'English'}
-          </span>
           {recipe.prep_minutes !== undefined && (
             <span>
               <strong className="font-semibold">Prep:</strong>{' '}
@@ -254,7 +238,7 @@ export function RecipeViewPage({
           )}
           {recipe.cook_minutes !== undefined && (
             <span>
-              <strong className="font-semibold">Cook:</strong>{' '}
+              <strong className="font-semibold">Cooking time:</strong>{' '}
               {recipe.cook_minutes} min
             </span>
           )}
@@ -276,15 +260,34 @@ export function RecipeViewPage({
                 video={recipe.video}
                 title={recipe.title}
               />
-              <p className="mt-2.5 hidden text-xs text-ink-muted lg:block">
-                Tap any ingredient or step timestamp to jump straight to that
-                moment in the cook’s video.
+              <p className="mt-2.5 text-sm text-ink-muted">
+                Tap a ▶ time next to any ingredient or step to jump to that
+                moment.
               </p>
             </div>
           </div>
 
-          {/* Right Column: Trust Bar, Ingredients, Steps, Notes, Questions */}
+          {/* Right Column: Warnings, Trust Bar, Ingredients, Steps, Notes, Questions */}
           <div className="space-y-8 lg:col-span-7">
+            {recipe.warnings && recipe.warnings.length > 0 && (
+              <div
+                role="note"
+                className="rounded-card border border-amber-border bg-amber-surface p-4 text-sm text-ink"
+              >
+                <p className="font-semibold">
+                  We could not check some parts of the video.
+                </p>
+                <ul className="mt-1 list-disc pl-5">
+                  {recipe.warnings.map((w) => (
+                    <li key={w}>{w}</li>
+                  ))}
+                </ul>
+                <p className="mt-1">
+                  Those amounts stay as the cook said them, or Not said.
+                </p>
+              </div>
+            )}
+
             <TrustSummaryBar
               ingredients={recipe.ingredients}
               activeFilter={sourceFilter}
@@ -301,8 +304,9 @@ export function RecipeViewPage({
                   >
                     Ingredients ({filteredIngredients.length})
                   </h2>
-                  <p className="text-xs text-ink-muted">
-                    Exact words preserved · check off as you gather
+                  <p className="text-sm text-ink-muted">
+                    The cook’s own words are in quotes. Tick items as you
+                    gather them.
                   </p>
                 </div>
 
@@ -318,7 +322,7 @@ export function RecipeViewPage({
                       type="button"
                       onClick={() => setScale(opt)}
                       aria-pressed={scale === opt}
-                      className={`min-h-9 rounded-pill px-3 text-xs font-semibold transition-colors ${
+                      className={`min-h-12 rounded-pill px-3.5 text-sm font-semibold transition-colors ${
                         scale === opt
                           ? 'bg-ink text-cream'
                           : 'text-ink-muted hover:text-ink'
@@ -372,7 +376,6 @@ export function RecipeViewPage({
 
             {/* Steps */}
             <section
-              ref={stepsSectionRef}
               aria-labelledby="steps-heading"
               className="space-y-4"
             >
@@ -463,7 +466,8 @@ export function RecipeViewPage({
                     </p>
                     <p>
                       Anyone with the link can view it. Clearing browser data
-                      removes edit access.
+                      removes edit access. AI can mishear. Check ingredients
+                      for allergies.
                     </p>
                   </div>
                   <button

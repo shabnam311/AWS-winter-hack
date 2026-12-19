@@ -37,13 +37,47 @@ export function TrustSummaryBar({
       aria-label="Recipe trust summary"
       className="rounded-card border border-rule bg-paper p-4 shadow-card"
     >
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <p className="text-base font-semibold text-ink">
+        {counts.not_said > 0 ? (
+          <>
+            {counts.not_said} amount{counts.not_said > 1 ? 's were' : ' was'} not
+            said. We did not guess.{' '}
+            <a
+              href="#questions-heading"
+              className="text-gajar underline underline-offset-2 hover:text-gajar-hover"
+            >
+              See the questions ↓
+            </a>
+          </>
+        ) : (
+          'Every amount in this recipe comes from the cook.'
+        )}
+      </p>
+
+      <details className="mt-2 text-sm text-ink-muted">
+        <summary className="cursor-pointer font-semibold text-ink">
+          What do these labels mean?
+        </summary>
+        <ul className="mt-2 space-y-1.5">
+          {ORDER.map((s) => (
+            <li key={s}>
+              <strong className="text-ink">
+                <span aria-hidden="true">{DISPLAY_STATUS_META[s].icon}</span>{' '}
+                {DISPLAY_STATUS_META[s].label}:
+              </strong>{' '}
+              {DISPLAY_STATUS_META[s].explain}
+            </li>
+          ))}
+        </ul>
+      </details>
+
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm font-semibold text-ink">{summaryText}</p>
         {activeFilter !== null && (
           <button
             type="button"
             onClick={() => onToggleFilter(null)}
-            className="text-xs font-semibold text-gajar underline underline-offset-2 hover:text-gajar-hover"
+            className="min-h-12 px-2 text-sm font-semibold text-gajar underline underline-offset-2 hover:text-gajar-hover"
           >
             Show all ({ingredients.length})
           </button>
@@ -54,7 +88,7 @@ export function TrustSummaryBar({
       <div
         className="mt-3 flex h-4 w-full overflow-hidden rounded-pill bg-skeleton"
         role="group"
-        aria-label="Filter ingredients by proof status"
+        aria-label="Filter ingredients by where the amount came from"
       >
         {ORDER.map((status) => {
           const count = counts[status]
@@ -81,7 +115,7 @@ export function TrustSummaryBar({
       </div>
 
       {/* Clickable legend pills (zero parts omitted) */}
-      <div className="mt-3 flex flex-wrap gap-2">
+      <div className="mt-3 flex flex-wrap gap-3">
         {ORDER.map((status) => {
           const count = counts[status]
           if (count === 0) return null
@@ -94,16 +128,13 @@ export function TrustSummaryBar({
               type="button"
               onClick={() => onToggleFilter(isSelected ? null : status)}
               aria-pressed={isSelected}
-              className={`inline-flex min-h-9 items-center gap-1.5 rounded-pill border px-3 text-xs font-semibold transition-all ${
+              className={`inline-flex min-h-12 items-center gap-1.5 rounded-pill border px-3.5 text-sm font-semibold transition-all ${
                 isSelected
                   ? `${meta.pillClass} ring-2 ring-ink/30`
                   : 'border-rule bg-cream text-ink-muted hover:bg-paper-warm hover:text-ink'
               }`}
             >
-              <span
-                aria-hidden="true"
-                className={`h-2.5 w-2.5 rounded-pill ${meta.barClass}`}
-              />
+              <span aria-hidden="true">{meta.icon}</span>
               <span>
                 {count} {meta.shortLabel}
               </span>
@@ -111,6 +142,9 @@ export function TrustSummaryBar({
           )
         })}
       </div>
+      <p className="mt-2.5 text-sm text-ink-muted">
+        Tap a colour to show only those ingredients.
+      </p>
     </section>
   )
 }

@@ -1,5 +1,6 @@
 import json, logging, os
 import boto3
+from botocore.config import Config
 from strands import Agent
 from strands.models import BedrockModel
 from checks import heard, invented
@@ -24,8 +25,13 @@ def s3():
 def table():
     return boto3.resource("dynamodb").Table(os.environ["TABLE"])
 
-def ask(content, schema, system=None):
-    model = BedrockModel(model_id=os.environ["MODEL_ID"], temperature=0.1, max_tokens=8000)
+def ask(content, schema, system=None, max_tokens=8000):
+    model = BedrockModel(
+        model_id=os.environ["MODEL_ID"],
+        temperature=0.1,
+        max_tokens=max_tokens,
+        boto_client_config=Config(read_timeout=30, retries={"max_attempts": 2}),
+    )
     agent = Agent(model=model, system_prompt=system, callback_handler=None)
     return agent(content, structured_output_model=schema).structured_output
 
@@ -64,7 +70,7 @@ def pick(frames, start, end, limit=5):
     return [hits[i * (len(hits) - 1) // (limit - 1)] for i in range(limit)]
 
 def find_gesture(frames, name, words, start, end):
-    keys = pick(frames, start - 2, end + 8)   # hands often move after the words
+    keys = pick(frames, start - 2, end + 8, limit=3)   # hands often move after the words
     if not keys:
         return None
     content = [{"text": f"The cook says '{words}' about {name}. Images are in time order. Which one "
@@ -73,7 +79,7 @@ def find_gesture(frames, name, words, start, end):
     for key in keys:
         body = s3().get_object(Bucket=os.environ["BUCKET"], Key=key)["Body"].read()
         content.append({"image": {"format": "jpeg", "source": {"bytes": body}}})
-    found = ask(content, Gesture)
+    found = ask(content, Gesture, max_tokens=512)
     if not found.image or not 1 <= found.image <= len(keys) or invented(found.note, words):
         return None
     return {"frame": keys[found.image - 1], "note": found.note}
@@ -104,13 +110,18 @@ def verify(recipe, lines, frames):
         near = [(abs(t - step["end"]), k) for t, k in frames] if step["end"] is not None else []
         step["frame"] = min(near)[1] if near else None
 
-    for ing in [i for i in doc["ingredients"] if i["source"] == "not_said" and i["verified"]][:8]:
+    targets = [i for i in doc["ingredients"] if i["source"] == "not_said" and i["verified"]][:4]
+    for idx, ing in enumerate(targets):
         first = lines[min(i for i in ing["segments"] if 0 <= i < len(lines))]
         try:
             gesture = find_gesture(frames, ing["name"], ing["her_words"], first[0], first[1])
-        except Exception:
+        except Exception as exc:
             log.exception("vision failed")
             warnings.append(f"Could not check the video for {ing['name']}")
+            if "ThrottlingException" in str(exc) or "ModelThrottledException" in type(exc).__name__:
+                for rest in targets[idx + 1:]:
+                    warnings.append(f"Could not check the video for {rest['name']}")
+                break
             continue
         if gesture:
             ing.update(source="shown", gesture=gesture)

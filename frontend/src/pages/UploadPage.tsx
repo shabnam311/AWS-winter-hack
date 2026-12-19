@@ -49,9 +49,9 @@ export function UploadPage() {
       return
     }
 
-    if (!picked.type.startsWith('video/')) {
+    if (picked.type !== 'video/mp4') {
       setFile(null)
-      setFileError('Please choose a video file (MP4, MOV, or WebM).')
+      setFileError('Please choose an MP4 video.')
       return
     }
 
@@ -80,7 +80,7 @@ export function UploadPage() {
     setProgressPct(0)
 
     try {
-      setStageLabel('Preparing recipe notebook…')
+      setStageLabel('Getting ready…')
       const totalSec = Math.min(Math.floor(durationSec ?? 0), MAX_DURATION_SECONDS)
       const frameSeconds: number[] = []
       for (let s = 0; s <= totalSec && frameSeconds.length < 300; s += 2) {
@@ -95,11 +95,14 @@ export function UploadPage() {
       })
 
       if (created.frame_upload_urls && created.frame_upload_urls.length > 0) {
-        setStageLabel('Capturing hand-gesture frames…')
+        setStageLabel('Preparing video frames…')
+        setProgressPct(0)
         const frames = await extractFrames(file, {
           intervalSec: 2,
           width: 640,
           maxFrames: Math.min(300, created.frame_upload_urls.length),
+          onProgress: (done, total) =>
+            setProgressPct(Math.round((done / Math.max(1, total)) * 100)),
         })
         const limit = Math.min(frames.length, created.frame_upload_urls.length)
         for (let i = 0; i < limit; i += 1) {
@@ -107,7 +110,7 @@ export function UploadPage() {
         }
       }
 
-      setStageLabel('Starting transcription and recipe check…')
+      setStageLabel('Starting your recipe…')
       await startProcessing(created.id)
       navigate(`/r/${created.id}`)
     } catch (err) {
@@ -133,13 +136,13 @@ export function UploadPage() {
     <Layout>
       <div className="mx-auto max-w-2xl px-4 py-8 sm:py-12">
         <p className="text-xs font-semibold uppercase tracking-widest text-gajar">
-          New Family Recipe
+          Make a recipe
         </p>
         <h1 className="mt-1 font-serif text-3xl font-bold text-ink sm:text-4xl">
           Add a cooking video
         </h1>
         <p className="mt-2 text-base text-ink-muted">
-          Up to 10 minutes. Hindi, Hinglish, or English speech works great.
+          MP4 video, up to 10 minutes. Hindi, English or both.
         </p>
 
         {/* 3-item visual recording checklist */}
@@ -168,7 +171,7 @@ export function UploadPage() {
               <SpoonIcon className="h-5 w-5" />
             </span>
             <p className="text-sm font-semibold text-ink">
-              Hold the spoon to the camera
+              Hold spoons and bowls up to the camera for a second
             </p>
           </div>
         </section>
@@ -180,7 +183,7 @@ export function UploadPage() {
               ref={fileInputRef}
               id={inputId}
               type="file"
-              accept="video/*"
+              accept="video/mp4"
               className="peer sr-only"
               onChange={(e) => {
                 const picked = e.target.files?.[0] ?? null
@@ -213,7 +216,7 @@ export function UploadPage() {
               <span className="mt-1 text-sm text-ink-muted">
                 {file
                   ? `${(file.size / (1024 * 1024)).toFixed(1)} MB · Tap to change`
-                  : 'Or drag and drop MP4 / MOV here (max 10 minutes)'}
+                  : 'Or drag and drop an MP4 video here (max 10 minutes)'}
               </span>
 
               {durationLoading && (
@@ -308,8 +311,14 @@ export function UploadPage() {
             disabled={submitDisabled}
             className="min-h-14 w-full rounded-pill bg-gajar px-6 text-lg font-bold text-ink shadow-card transition-colors hover:bg-gajar-hover disabled:cursor-not-allowed disabled:opacity-45"
           >
-            {submitting ? 'Uploading…' : 'Upload & Build Recipe'}
+            {submitting ? 'Uploading…' : 'Make my recipe'}
           </button>
+
+          {submitDisabled && !submitting && (
+            <p className="text-center text-sm text-ink-muted">
+              Choose a video and tick the box to continue.
+            </p>
+          )}
         </form>
       </div>
     </Layout>

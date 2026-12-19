@@ -80,11 +80,16 @@ def process(rid, item):
     attempt = int(item["attempt"]) + 1
     if attempt > 3:
         return reply(429, {"error": "This video failed three times. Please record a new one."})
-    table().update_item(
-        Key={"pk": f"RECIPE#{rid}"}, UpdateExpression="SET #s = :p, attempt = :a REMOVE #e",
-        ConditionExpression="attempt = :old",          # stops a double click starting two runs
-        ExpressionAttributeNames={"#s": "status", "#e": "error"},
-        ExpressionAttributeValues={":p": "PROCESSING", ":a": attempt, ":old": attempt - 1})
+    try:
+        table().update_item(
+            Key={"pk": f"RECIPE#{rid}"}, UpdateExpression="SET #s = :p, attempt = :a REMOVE #e",
+            ConditionExpression="attempt = :old",          # stops a double click starting two runs
+            ExpressionAttributeNames={"#s": "status", "#e": "error"},
+            ExpressionAttributeValues={":p": "PROCESSING", ":a": attempt, ":old": attempt - 1})
+    except ClientError as e:
+        if e.response["Error"]["Code"] == "ConditionalCheckFailedException":
+            return reply(202, {"status": "PROCESSING"})
+        raise
     boto3.client("stepfunctions").start_execution(
         stateMachineArn=os.environ["STATE_MACHINE"], name=f"{rid}-{attempt}",
         input=json.dumps({"recipeId": rid}))

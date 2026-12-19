@@ -242,12 +242,33 @@ export async function getRecipe(id: string): Promise<Recipe> {
     raw.recipe && typeof raw.recipe === 'object'
       ? (raw.recipe as Record<string, unknown>)
       : {}
-  return mapRecipe({
+  const stage = typeof raw.stage === 'string' ? raw.stage : null
+  const status = raw.status === 'PROCESSING' ? (stage ?? 'LISTENING') : raw.status
+  const mapped = mapRecipe({
     id,
     ...raw,
     ...nested,
+    status,
     video_url: raw.videoUrl ?? raw.video_url ?? nested.video_url,
   })
+  const updates = Array.isArray(raw.updates)
+    ? (raw.updates as Record<string, unknown>[])
+    : []
+  for (const u of updates) {
+    const [kind, n] = String(u.target).split(':')
+    if (kind !== 'question') continue
+    const q = mapped.questions[Number(n)]
+    if (!q) continue
+    q.answered = String(u.value)
+    const ing = mapped.ingredients.find((i) => i.id === q.ingredient_id)
+    if (ing) {
+      ing.corrected = {
+        value: String(u.value),
+        by: u.by === 'family' ? 'Family' : 'Cook',
+      }
+    }
+  }
+  return mapped
 }
 
 export async function submitAnswer(
@@ -261,12 +282,16 @@ export async function submitAnswer(
   if (!editKey) {
     throw new ApiError('This browser does not have edit access for this recipe.', 403)
   }
-  await requestJson<void>(`/recipes/${encodeURIComponent(id)}/answers`, {
+  await requestJson<void>(`/recipes/${encodeURIComponent(id)}/updates`, {
     method: 'POST',
     headers: {
       'X-Edit-Key': editKey,
     },
-    body: JSON.stringify(payload),
+    body: JSON.stringify({
+      target: payload.question_id,
+      value: payload.value,
+      by: 'cook',
+    }),
   })
 }
 
@@ -288,14 +313,18 @@ export async function deleteRecipe(id: string): Promise<void> {
 
 export async function getStepSpeech(
   id: string,
-  stepId: string,
+  stepIndex: number,
+  lang: string,
 ): Promise<SpeechResponse> {
   if (USE_MOCK) {
     return mockGetStepSpeech()
   }
   const raw = await requestJson<unknown>(
-    `/recipes/${encodeURIComponent(id)}/steps/${encodeURIComponent(stepId)}/speech`,
-    { method: 'GET' },
+    `/recipes/${encodeURIComponent(id)}/speak`,
+    {
+      method: 'POST',
+      body: JSON.stringify({ lang, step: stepIndex }),
+    },
   )
   return mapSpeechResponse(raw)
 }

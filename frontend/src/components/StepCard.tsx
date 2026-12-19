@@ -85,12 +85,12 @@ export function StepCard({
         <button
           type="button"
           onClick={() => onSeek(step.start, stepLabel)}
-          aria-label={`Play ${stepLabel} in video from ${formatTimestamp(step.start)}`}
-          className="no-print inline-flex min-h-10 items-center gap-1.5 rounded-pill border border-rule bg-paper-warm px-3 text-xs font-semibold text-ink transition-colors hover:border-gajar hover:bg-gajar-soft"
+          aria-label={`Watch ${stepLabel} in video from ${formatTimestamp(step.start)}`}
+          className="no-print inline-flex min-h-12 items-center gap-1.5 rounded-pill border border-rule bg-paper-warm px-3.5 text-sm font-semibold text-ink transition-colors hover:border-gajar hover:bg-gajar-soft"
         >
           <PlayIcon className="h-3.5 w-3.5 text-gajar" />
           <span>
-            {formatTimestamp(step.start)} – {formatTimestamp(step.end)}
+            Watch {formatTimestamp(step.start)}–{formatTimestamp(step.end)}
           </span>
         </button>
       </div>
@@ -115,7 +115,7 @@ export function StepCard({
         </div>
       )}
 
-      {hasNotSaidAmount && (
+      {hasNotSaidAmount && stepIngredients.length === 0 && (
         <p className="mt-3 inline-flex items-center rounded-pill bg-unknown-soft px-3 py-1 text-xs font-semibold text-unknown">
           Amount not said by the cook
         </p>
@@ -159,6 +159,7 @@ export function StepCard({
               return (
                 <span
                   key={ing.id}
+                  title={meta.label}
                   className={`inline-flex items-center gap-1.5 rounded-pill border px-2.5 py-1 text-xs font-medium ${meta.chipClass}`}
                 >
                   <span

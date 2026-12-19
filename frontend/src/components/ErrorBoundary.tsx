@@ -39,7 +39,7 @@ export class ErrorBoundary extends Component<Props, State> {
               Something went wrong on this page
             </h1>
             <p className="mt-3 text-base text-ink-muted">
-              {this.state.message}
+              Please reload the page.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <button

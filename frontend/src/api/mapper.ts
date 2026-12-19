@@ -186,9 +186,13 @@ export function mapStep(raw: unknown, index: number): Step {
 export function mapQuestion(raw: unknown, index: number): Question {
   const r = asRecord(raw, `question[${index}]`)
   return {
-    id: asString(r.id, `q-${index + 1}`, `question[${index}].id`),
-    ingredient_id: asOptionalString(r.ingredient_id ?? r.ingredientId),
-    step_id: asOptionalString(r.step_id ?? r.stepId),
+    id: asString(r.id, `question:${index}`, `question[${index}].id`),
+    ingredient_id:
+      asOptionalString(r.ingredient_id ?? r.ingredientId) ??
+      (typeof r.ingredient === 'number' ? `ing-${r.ingredient + 1}` : undefined),
+    step_id:
+      asOptionalString(r.step_id ?? r.stepId) ??
+      (typeof r.step === 'number' ? `step-${r.step + 1}` : undefined),
     text: asString(r.text ?? r.question, '', `question[${index}].text`),
     answered: asOptionalString(r.answered ?? r.answer),
   }
@@ -266,6 +270,7 @@ export function mapRecipe(raw: unknown): Recipe {
     notes: notes.length > 0 ? notes : undefined,
     verified: verifiedBy ? { by: verifiedBy } : undefined,
     is_sample: typeof r.is_sample === 'boolean' ? r.is_sample : undefined,
+    warnings: asStringArray(r.warnings),
     ingredients: ingredientsRaw.map(mapIngredient),
     steps: stepsRaw.map(mapStep),
     questions: questionsRaw.map(mapQuestion),

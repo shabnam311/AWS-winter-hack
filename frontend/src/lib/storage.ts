@@ -40,7 +40,9 @@ export function getStoredLanguage(): Language {
   } catch {
     // Ignore storage errors
   }
-  return 'en'
+  return typeof navigator !== 'undefined' && navigator.language.toLowerCase().startsWith('hi')
+    ? 'hi'
+    : 'en'
 }
 
 export function saveLanguage(lang: Language): void {

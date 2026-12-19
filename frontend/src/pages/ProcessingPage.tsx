@@ -20,22 +20,22 @@ const STAGES: StepStage[] = [
   {
     status: 'UPLOADING',
     label: 'Uploading',
-    detail: 'Saving your kitchen video and reference frames safely.',
+    detail: 'Sending your video.',
   },
   {
     status: 'LISTENING',
     label: 'Listening',
-    detail: 'Transcribing the cook’s exact Hindi and English words.',
+    detail: 'Reading what the cook said.',
   },
   {
     status: 'WRITING',
     label: 'Writing',
-    detail: 'Organizing steps and flagging anything that wasn’t said.',
+    detail: 'Writing the recipe. Missing amounts stay empty.',
   },
   {
     status: 'LOOKING',
     label: 'Watching the hands',
-    detail: 'Checking video frames for spoonfuls, bowls, and pinches.',
+    detail: 'Checking the video for amounts shown by hand.',
   },
 ]
 
@@ -89,7 +89,7 @@ export function ProcessingPage({
         <div className="rounded-card border border-rule bg-paper p-6 shadow-card sm:p-8">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-xs font-semibold uppercase tracking-widest text-gajar">
-              Building Recipe
+              Your recipe is being made
             </span>
             {recipe.status !== 'FAILED' && (
               <span className="rounded-pill border border-rule bg-paper-warm px-3 py-1 font-mono text-xs font-semibold text-ink-muted">
@@ -148,14 +148,16 @@ export function ProcessingPage({
               </div>
               <p className="mt-2 text-sm text-ink-muted">
                 Usually takes 1–2 minutes. Checking the video and building your
-                recipe now.
+                recipe now. Keep this tab open, or bookmark this page. You can
+                come back to this link.
               </p>
             </div>
           ) : (
             <>
               <p className="mt-2 text-sm text-ink-muted">
                 Usually takes 1–2 minutes. We never guess missing quantities—any
-                vague moment is kept honest for the cook.
+                vague moment is kept honest for the cook. Keep this tab open, or
+                bookmark this page. You can come back to this link.
               </p>
 
               <ol className="mt-7 space-y-5" aria-label="Processing stages">

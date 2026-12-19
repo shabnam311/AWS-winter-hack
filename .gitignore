@@ -1,0 +1,4 @@
+backend/.aws-sam/
+**/__pycache__/
+*.pyc
+*.local

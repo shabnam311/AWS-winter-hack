@@ -21,6 +21,8 @@ export const DISPLAY_STATUS_META: Record<
   {
     label: string
     shortLabel: string
+    explain: string
+    icon: string
     badgeClass: string
     barClass: string
     pillClass: string
@@ -28,8 +30,10 @@ export const DISPLAY_STATUS_META: Record<
   }
 > = {
   said: {
-    label: 'Said',
+    label: 'Cook said',
     shortLabel: 'said',
+    explain: 'The cook said this amount out loud.',
+    icon: '💬',
     badgeClass: 'bg-said text-white',
     barClass: 'bg-said',
     pillClass: 'border-said/40 bg-said-soft text-ink',
@@ -38,6 +42,8 @@ export const DISPLAY_STATUS_META: Record<
   shown: {
     label: 'Shown on video',
     shortLabel: 'shown',
+    explain: 'The cook did not say it, but their hand or spoon shows it.',
+    icon: '👁',
     badgeClass: 'bg-shown text-white',
     barClass: 'bg-shown',
     pillClass: 'border-shown/40 bg-shown-soft text-ink',
@@ -46,14 +52,18 @@ export const DISPLAY_STATUS_META: Record<
   not_said: {
     label: 'Not said',
     shortLabel: 'not said',
+    explain: 'The cook gave no amount. We did not guess. Ask the cook.',
+    icon: '❓',
     badgeClass: 'bg-unknown text-white',
     barClass: 'bg-unknown',
     pillClass: 'border-unknown/40 bg-unknown-soft text-ink',
     chipClass: 'border-unknown/40 bg-unknown-soft text-ink',
   },
   answered: {
-    label: 'Cook answered later',
-    shortLabel: 'answered later',
+    label: 'Added by the cook',
+    shortLabel: 'added later',
+    explain: 'The cook answered this after the recipe was made.',
+    icon: '✅',
     badgeClass: 'bg-answered text-white',
     barClass: 'bg-answered',
     pillClass: 'border-answered/40 bg-answered-soft text-ink',

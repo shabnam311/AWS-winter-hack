@@ -84,6 +84,7 @@ export interface Recipe {
     by: string
   }
   is_sample?: boolean
+  warnings?: string[]
   ingredients: Ingredient[]
   steps: Step[]
   questions: Question[]

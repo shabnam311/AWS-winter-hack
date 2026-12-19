@@ -4,7 +4,6 @@ import { USE_MOCK, getStepSpeech } from '../api/client'
 import {
   formatCountdown,
   formatDurationVerbose,
-  formatTimestamp,
 } from '../lib/format'
 import { DISPLAY_STATUS_META, getDisplayStatus } from '../lib/status'
 import { getStoredLanguage, saveLanguage } from '../lib/storage'
@@ -19,6 +18,7 @@ import {
   TimerIcon,
 } from '../components/Icons'
 import { LanguageToggle } from '../components/LanguageToggle'
+import { ListenButton } from '../components/ListenButton'
 import { RecipeSkeleton } from '../components/RecipeSkeleton'
 import { VideoPlayer, type VideoPlayerHandle } from '../components/VideoPlayer'
 
@@ -220,7 +220,7 @@ export function CookModePage() {
     setReadingAloud(true)
 
     try {
-      const { url } = await getStepSpeech(recipe.id, step.id)
+      const { url } = await getStepSpeech(recipe.id, safeIndex, language)
       if (url) {
         const audio = new Audio(url)
         pollyAudioRef.current = audio
@@ -393,12 +393,17 @@ export function CookModePage() {
 
           {/* Step Instruction (cook body token) */}
           <p
+            lang={language}
             className={`mt-5 text-cook-body leading-relaxed font-medium text-ink ${
               language === 'hi' ? 'font-hindi' : ''
             }`}
           >
             {stepText}
           </p>
+
+          <div className="mt-4">
+            <ListenButton text={stepText} lang={language} />
+          </div>
 
           {stepIngredients.length > 0 && (
             <div className="mt-5">
@@ -432,7 +437,7 @@ export function CookModePage() {
             </div>
           )}
 
-          {/* Dual Audio Controls: Hear the Cook prominent over Read Aloud */}
+          {/* Dual Audio Controls: Hear the Cook outlined, Next stays sole orange CTA */}
           <div className="mt-7 flex flex-col gap-3 sm:flex-row">
             <button
               type="button"
@@ -440,14 +445,12 @@ export function CookModePage() {
               className={`inline-flex min-h-14 flex-1 items-center justify-center gap-2.5 rounded-pill px-6 text-lg font-bold shadow-card transition-colors ${
                 hearingCook
                   ? 'bg-ink text-cream'
-                  : 'bg-gajar text-ink hover:bg-gajar-hover'
+                  : 'border-2 border-ink bg-paper text-ink hover:bg-paper-warm'
               }`}
             >
               <PlayIcon className="h-5 w-5" />
               <span>
-                {hearingCook
-                  ? 'Stop Cook Clip'
-                  : `Hear the Cook (${formatTimestamp(step.start)}–${formatTimestamp(step.end)})`}
+                {hearingCook ? 'Stop' : 'Hear the cook say this'}
               </span>
             </button>
 
