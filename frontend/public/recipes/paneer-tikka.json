@@ -2,7 +2,7 @@
   "id": "paneer-tikka",
   "title": "Smoky Paneer Tikka",
   "status": "READY",
-  "video": { "kind": "file", "url": "/sample.mp4" },
+  "video": { "kind": "file", "url": "/sample.mp4", "credit": "YouTube" },
   "duration_sec": 2100,
   "prep_minutes": 15,
   "cook_minutes": 20,
@@ -10,16 +10,19 @@
   "cook": { "name": "Rajesh Sharma", "relation": "Chacha" },
   "verified": { "by": "Cook" },
   "ingredients": [
-    { "id": "pt-1", "name": "Fresh malai paneer cubes", "quantity": "400", "unit": "g", "source": "said", "her_words": "Chaar sau gram taze paneer ke bade tukde", "at": 14 },
-    { "id": "pt-2", "name": "Thick hung curd", "quantity": "3/4", "unit": "cup", "source": "said", "her_words": "Pauna cup chhanna hua dahi", "at": 28 },
-    { "id": "pt-3", "name": "Bell peppers & red onion petals", "quantity": "2", "unit": "cups", "source": "shown", "her_words": "Shimla mirch aur pyaaz ke chaukone tukde", "at": 45 },
-    { "id": "pt-4", "name": "Mustard oil", "quantity": null, "unit": null, "source": "unknown", "her_words": "Thoda sarson ka tel dhuan nikalne tak", "at": 62 }
+    { "id": "pt-1", "name": "Fresh malai paneer cubes", "name_hi": "ताज़ा मलाई पनीर", "name_ur": "تازہ ملائی پنیر", "name_ta": "புதிய மலை பனீர் துண்டுகள்", "name_te": "తాజా మలై పనీర్ ముక్కలు", "quantity": "400", "unit": "g", "source": "said", "her_words": "Chaar sau gram taze paneer ke bade tukde", "at": 14 },
+    { "id": "pt-2", "name": "Thick hung curd", "name_hi": "गाढ़ा छना दही", "name_ur": "گاڑھا چھنا دہی", "name_ta": "கெட்டித் தயிர்", "name_te": "గట్టి పెరుగు", "quantity": "3/4", "unit": "cup", "source": "said", "her_words": "Pauna cup chhanna hua dahi", "at": 28 },
+    { "id": "pt-3", "name": "Bell peppers & red onion petals", "name_hi": "शिमला मिर्च और प्याज़", "name_ur": "شملہ مرچ اور پیاز", "name_ta": "குடைமிளகாய் மற்றும் வெங்காயம்", "name_te": "క్యాప్సికం మరియు ఉల్లిపాయలు", "quantity": "2", "unit": "cups", "source": "shown", "her_words": "Shimla mirch aur pyaaz ke chaukone tukde", "at": 45 },
+    { "id": "pt-4", "name": "Mustard oil", "name_hi": "सरसों का तेल", "name_ur": "سرسوں کا تیل", "name_ta": "கடுகு எண்ணெய்", "name_te": "ఆవనూనె", "quantity": null, "unit": null, "source": "unknown", "her_words": "Thoda sarson ka tel dhuan nikalne tak", "at": 62 }
   ],
   "steps": [
     {
       "id": "pt-s1",
       "text_en": "Whisk hung curd with mustard oil, roasted besan, ajwain, Kashmiri chili, and chaat masala; coat paneer and veggies.",
       "text_hi": "दही में सरसों का तेल, भुना बेसन, अजवाइन, कश्मीरी मिर्च और चाट मसाला फेंटकर पनीर व सब्ज़ियाँ लपेटें।",
+      "text_ur": "دہی میں سرسوں کا تیل، بھنا بیسن، اجوائن، کشمیری مرچ اور چاٹ مصالحہ پھینٹ کر پنیر اور سبزیاں لپیٹیں۔",
+      "text_ta": "தயிரில் கடுகு எண்ணெய், வறுத்த கடலை மாவு, ஓமம், காஷ்மீரி மிளகாய், சாட் மசாலா கலந்து பனீர் மற்றும் காய்கறிகளில் தடவவும்.",
+      "text_te": "పెరుగులో ఆవనూనె, వేయించిన శనగపిండి, వాము, కశ్మీరీ కారం, చాట్ మసాలా కలిపి పనీర్ మరియు కూరగాయలకు పట్టించండి.",
       "start": 10,
       "end": 75,
       "checks": ["Marinade clings thickly to paneer"],
@@ -31,9 +34,13 @@
       "id": "pt-s2",
       "text_en": "Thread onto skewers and grill or pan-roast with butter until charred spots appear, then serve with mint chutney.",
       "text_hi": "सींक में लगाकर मक्खन के साथ सुनहरा सेंक लें और हरी पुदीना चटनी के साथ परोसें।",
+      "text_ur": "سیخ پر لگا کر مکھن کے ساتھ سنہرا سینک لیں اور ہری پودینہ چٹنی کے ساتھ پیش کریں۔",
+      "text_ta": "கம்பிகளில் கோர்த்து வெண்ணெய் தடவி கருகிய புள்ளிகள் வரும் வரை சுட்டு புதினா சட்னியுடன் பரிமாறவும்.",
+      "text_te": "స్కూయర్స్‌కు గుచ్చి వెన్నతో కాల్చి, పుదీనా చట్నీతో వేడిగా వడ్డించండి.",
       "start": 75,
       "end": 135,
       "checks": ["Charred edges on paneer and peppers"],
+      "ingredient_ids": ["pt-1"],
       "timer_seconds": 600,
       "needs_review": false
     }

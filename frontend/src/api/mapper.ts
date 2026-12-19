@@ -122,6 +122,10 @@ export function mapIngredient(raw: unknown, index: number): Ingredient {
   return {
     id: asString(r.id, `ing-${index + 1}`, `ingredient[${index}].id`),
     name: asString(r.name, 'Unnamed ingredient', `ingredient[${index}].name`),
+    name_hi: asOptionalString(r.name_hi ?? r.nameHi),
+    name_ur: asOptionalString(r.name_ur ?? r.nameUr),
+    name_ta: asOptionalString(r.name_ta ?? r.nameTa),
+    name_te: asOptionalString(r.name_te ?? r.nameTe),
     quantity: asNullableString(r.quantity),
     unit: asNullableString(r.unit),
     source: normalizeSource(r.source),
@@ -162,16 +166,25 @@ export function mapStep(raw: unknown, index: number): Step {
       : (warnFallback(`Missing text_hi for step[${index}], falling back to text_en`), textEn)
 
   const checksHi = asStringArray(r.checks_hi ?? r.checksHi)
+  const checksUr = asStringArray(r.checks_ur ?? r.checksUr)
+  const checksTa = asStringArray(r.checks_ta ?? r.checksTa)
+  const checksTe = asStringArray(r.checks_te ?? r.checksTe)
   const ingredientIds = asStringArray(r.ingredient_ids ?? r.ingredientIds)
 
   return {
     id: asString(r.id, `step-${index + 1}`, `step[${index}].id`),
     text_en: textEn,
     text_hi: textHi,
+    text_ur: asOptionalString(r.text_ur ?? r.textUr),
+    text_ta: asOptionalString(r.text_ta ?? r.textTa),
+    text_te: asOptionalString(r.text_te ?? r.textTe),
     start: asNumber(r.start ?? r.start_sec, 0, `step[${index}].start`),
     end: asNumber(r.end ?? r.end_sec, 0, `step[${index}].end`),
     checks: asStringArray(r.checks),
     checks_hi: checksHi.length > 0 ? checksHi : undefined,
+    checks_ur: checksUr.length > 0 ? checksUr : undefined,
+    checks_ta: checksTa.length > 0 ? checksTa : undefined,
+    checks_te: checksTe.length > 0 ? checksTe : undefined,
     ingredient_ids: ingredientIds.length > 0 ? ingredientIds : undefined,
     frame_url: asOptionalString(r.frame_url ?? r.frameUrl),
     timer_seconds: asOptionalNumber(
@@ -210,7 +223,11 @@ function mapVideo(r: UnknownRecord): RecipeVideo {
       }
     }
     if (kind === 'file' && typeof rawVideo.url === 'string') {
-      return { kind: 'file', url: rawVideo.url }
+      return {
+        kind: 'file',
+        url: rawVideo.url,
+        credit: asOptionalString(rawVideo.credit),
+      }
     }
     warnFallback('Invalid recipe.video object, falling back to video_url', rawVideo)
   }

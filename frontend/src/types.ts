@@ -16,6 +16,10 @@ export type Language = 'en' | 'hi' | 'ur' | 'ta' | 'te'
 export interface Ingredient {
   id: string
   name: string
+  name_hi?: string
+  name_ur?: string
+  name_ta?: string
+  name_te?: string
   quantity: string | null
   unit: string | null
   source: Source
@@ -35,10 +39,16 @@ export interface Step {
   id: string
   text_en: string
   text_hi: string
+  text_ur?: string
+  text_ta?: string
+  text_te?: string
   start: number
   end: number
   checks: string[]
   checks_hi?: string[]
+  checks_ur?: string[]
+  checks_ta?: string[]
+  checks_te?: string[]
   ingredient_ids?: string[]
   frame_url?: string
   timer_seconds?: number
@@ -55,7 +65,7 @@ export interface Question {
 }
 
 export type RecipeVideo =
-  | { kind: 'file'; url: string }
+  | { kind: 'file'; url: string; credit?: string }
   | { kind: 'youtube'; id: string; credit?: string }
 
 export interface CookInfo {

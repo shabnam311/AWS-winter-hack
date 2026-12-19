@@ -2,7 +2,7 @@
   "id": "masala-dosa",
   "title": "Crispy Masala Dosa",
   "status": "READY",
-  "video": { "kind": "file", "url": "/sample.mp4" },
+  "video": { "kind": "file", "url": "/sample.mp4", "credit": "YouTube" },
   "duration_sec": 1800,
   "prep_minutes": 10,
   "cook_minutes": 20,
@@ -10,16 +10,19 @@
   "cook": { "name": "Lakshmi Amma", "relation": "Paati" },
   "verified": { "by": "Family" },
   "ingredients": [
-    { "id": "md-1", "name": "Fermented dosa batter", "quantity": "3", "unit": "cups", "source": "said", "her_words": "Teen cup ache se khameer utha hua batter", "at": 10 },
-    { "id": "md-2", "name": "Boiled & mashed potatoes", "quantity": "4", "unit": "medium", "source": "said", "her_words": "Chaar uble aaloo haath se tode hue", "at": 35 },
-    { "id": "md-3", "name": "Mustard seeds & curry leaves", "quantity": "1", "unit": "tsp", "source": "shown", "her_words": "Rai aur kadi patte ka tadka", "at": 50 },
-    { "id": "md-4", "name": "Ghee for roasting", "quantity": "2", "unit": "tbsp", "source": "said", "her_words": "Kinaro par thoda ghee lagaao", "at": 85 }
+    { "id": "md-1", "name": "Fermented dosa batter", "name_hi": "खमीर उठा डोसा बैटर", "name_ur": "خمیر اٹھا ڈوسا بیٹر", "name_ta": "புளித்த தோசை மாவு", "name_te": "పులిసిన దోస పిండి", "quantity": "3", "unit": "cups", "source": "said", "her_words": "Teen cup ache se khameer utha hua batter", "at": 10 },
+    { "id": "md-2", "name": "Boiled & mashed potatoes", "name_hi": "उबले व मसले आलू", "name_ur": "ابلے اور مسلے ہوئے آلو", "name_ta": "வேகவைத்து மசித்த உருளைக்கிழங்கு", "name_te": "ఉడికించి మెదిపిన బంగాళదుంపలు", "quantity": "4", "unit": "medium", "source": "said", "her_words": "Chaar uble aaloo haath se tode hue", "at": 35 },
+    { "id": "md-3", "name": "Mustard seeds & curry leaves", "name_hi": "राई और करी पत्ता", "name_ur": "رائی اور کڑی پتا", "name_ta": "கடுகு மற்றும் கறிவேப்பிலை", "name_te": "ఆవాలు మరియు కరివేపాకు", "quantity": "1", "unit": "tsp", "source": "shown", "her_words": "Rai aur kadi patte ka tadka", "at": 50 },
+    { "id": "md-4", "name": "Ghee for roasting", "name_hi": "सेंकने के लिए घी", "name_ur": "سینکنے کے لیے گھی", "name_ta": "வறுக்க நெய்", "name_te": "కాల్చడానికి నెయ్యి", "quantity": "2", "unit": "tbsp", "source": "said", "her_words": "Kinaro par thoda ghee lagaao", "at": 85 }
   ],
   "steps": [
     {
       "id": "md-s1",
       "text_en": "Temper mustard seeds, chana dal, curry leaves, green chilies, and onions, then toss in turmeric and mashed potatoes.",
       "text_hi": "राई, चना दाल, करी पत्ता, हरी मिर्च और प्याज़ का तड़का लगाकर हल्दी और मसले आलू मिलाएँ।",
+      "text_ur": "رائی، چنا دال، کڑی پتا، ہری مرچ اور پیاز کا تڑکا لگا کر ہلدی اور مسلے ہوئے آلو ملائیں۔",
+      "text_ta": "கடுகு, கடலைப்பருப்பு, கறிவேப்பிலை, பச்சை மிளகாய், வெங்காயம் தாளித்து மஞ்சள் மற்றும் மசித்த உருளைக்கிழங்கை சேர்க்கவும்.",
+      "text_te": "ఆవాలు, శనగపప్పు, కరివేపాకు, పచ్చిమిర్చి, ఉల్లిపాయలు తాలింపు వేసి పసుపు మరియు మెత్తని బంగాళదుంపలు కలపండి.",
       "start": 10,
       "end": 65,
       "checks": ["Potato masala is bright yellow and soft"],
@@ -31,6 +34,9 @@
       "id": "md-s2",
       "text_en": "Spread a ladle of batter thinly on a hot cast-iron tawa, drizzle ghee, fill with potato masala, and fold crisp.",
       "text_hi": "गरम तवे पर पतला डोसा फैलाएँ, घी लगाएँ, बीच में आलू मसाला रखकर कुरकुरा मोड़ लें।",
+      "text_ur": "گرم توے پر پتلا ڈوسا پھیلائیں، گھی لگائیں، بیچ میں آلو مصالحہ رکھ کر کرسپی موڑ لیں۔",
+      "text_ta": "சூடான தோசைக்கல்லில் மாவை மெல்லியதாக ஊற்றி, நெய் விட்டு, நடுவில் உருளைக்கிழங்கு மசாலா வைத்து மொறுமொறுப்பாக மடிக்கவும்.",
+      "text_te": "వేడి పెనంపై పిండిని పల్చగా వేసి, నెయ్యి వేసి, మధ్యలో బంగాళదుంప మసాలా పెట్టి క్రిస్పీగా మడవండి.",
       "start": 65,
       "end": 120,
       "checks": ["Edges turn golden brown and lift cleanly"],

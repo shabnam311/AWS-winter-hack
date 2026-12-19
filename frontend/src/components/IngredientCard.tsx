@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { formatTimestamp } from '../lib/format'
+import { getIngredientName, useI18n } from '../lib/i18n'
 import { scaleIngredient } from '../lib/scale'
 import { getDisplayStatus } from '../lib/status'
 import type { Ingredient, Question } from '../types'
@@ -28,6 +29,8 @@ export function IngredientCard({
   onSeek,
   onSubmitAnswer,
 }: IngredientCardProps) {
+  const { lang } = useI18n()
+  const displayName = getIngredientName(ingredient, lang)
   const [askOpen, setAskOpen] = useState(false)
   const [answerText, setAnswerText] = useState('')
   const [saving, setSaving] = useState(false)
@@ -82,7 +85,7 @@ export function IngredientCard({
                 checked ? 'line-through opacity-75' : ''
               }`}
             >
-              {ingredient.name}
+              {displayName}
             </h3>
 
             {/* Amount */}

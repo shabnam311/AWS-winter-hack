@@ -1,3 +1,4 @@
+import { useI18n } from '../lib/i18n'
 import { DISPLAY_STATUS_META, getDisplayStatus } from '../lib/status'
 import type { DisplayStatus, Ingredient } from '../types'
 
@@ -14,6 +15,7 @@ export function TrustSummaryBar({
   activeFilter,
   onToggleFilter,
 }: TrustSummaryBarProps) {
+  const { t } = useI18n()
   const counts: Record<DisplayStatus, number> = {
     said: 0,
     shown: 0,
@@ -27,10 +29,10 @@ export function TrustSummaryBar({
 
   const total = Math.max(1, ingredients.length)
   const summaryParts = ORDER.filter((status) => counts[status] > 0).map(
-    (status) => `${counts[status]} ${DISPLAY_STATUS_META[status].shortLabel}`,
+    (status) => `${counts[status]} ${t.statusLabels[status].shortLabel}`,
   )
   const summaryText =
-    summaryParts.length > 0 ? summaryParts.join(' · ') : '0 ingredients'
+    summaryParts.length > 0 ? summaryParts.join(' · ') : `0 ${t.ingredientsLabel}`
 
   return (
     <section
@@ -40,32 +42,36 @@ export function TrustSummaryBar({
       <p className="text-base font-semibold text-ink">
         {counts.not_said > 0 ? (
           <>
-            {counts.not_said} amount{counts.not_said > 1 ? 's were' : ' was'} not
-            said. We did not guess.{' '}
+            {counts.not_said} {t.trustNotSaidSummary}{' '}
             <a
               href="#questions-heading"
               className="text-gajar underline underline-offset-2 hover:text-gajar-hover"
             >
-              See the questions ↓
+              {t.trustSeeQuestions}
             </a>
           </>
         ) : (
-          'Every amount in this recipe comes from the cook.'
+          t.trustEveryAmount
         )}
       </p>
 
       <details className="mt-2 text-sm text-ink-muted">
         <summary className="cursor-pointer font-semibold text-ink">
-          What do these labels mean?
+          {t.trustWhatMean}
         </summary>
         <ul className="mt-2 space-y-1.5">
           {ORDER.map((s) => (
-            <li key={s}>
-              <strong className="text-ink">
-                <span aria-hidden="true">{DISPLAY_STATUS_META[s].icon}</span>{' '}
-                {DISPLAY_STATUS_META[s].label}:
-              </strong>{' '}
-              {DISPLAY_STATUS_META[s].explain}
+            <li key={s} className="flex items-start gap-2">
+              <span
+                aria-hidden="true"
+                className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${DISPLAY_STATUS_META[s].barClass}`}
+              />
+              <span>
+                <strong className="text-ink">
+                  {t.statusLabels[s].label}:
+                </strong>{' '}
+                {t.statusLabels[s].explain}
+              </span>
             </li>
           ))}
         </ul>
@@ -79,7 +85,7 @@ export function TrustSummaryBar({
             onClick={() => onToggleFilter(null)}
             className="min-h-12 px-2 text-sm font-semibold text-gajar underline underline-offset-2 hover:text-gajar-hover"
           >
-            Show all ({ingredients.length})
+            {t.trustShowAll} ({ingredients.length})
           </button>
         )}
       </div>
@@ -120,6 +126,7 @@ export function TrustSummaryBar({
           const count = counts[status]
           if (count === 0) return null
           const meta = DISPLAY_STATUS_META[status]
+          const loc = t.statusLabels[status]
           const isSelected = activeFilter === status
 
           return (
@@ -134,16 +141,19 @@ export function TrustSummaryBar({
                   : 'border-rule bg-cream text-ink-muted hover:bg-paper-warm hover:text-ink'
               }`}
             >
-              <span aria-hidden="true">{meta.icon}</span>
+              <span
+                aria-hidden="true"
+                className={`h-2.5 w-2.5 shrink-0 rounded-full ${meta.barClass}`}
+              />
               <span>
-                {count} {meta.shortLabel}
+                {count} {loc.shortLabel}
               </span>
             </button>
           )
         })}
       </div>
       <p className="mt-2.5 text-sm text-ink-muted">
-        Tap a colour to show only those ingredients.
+        {t.trustTapColour}
       </p>
     </section>
   )

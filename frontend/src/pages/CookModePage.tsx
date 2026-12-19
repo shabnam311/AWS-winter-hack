@@ -6,7 +6,7 @@ import {
   formatDurationVerbose,
 } from '../lib/format'
 import { DISPLAY_STATUS_META, getDisplayStatus } from '../lib/status'
-import { useI18n } from '../lib/i18n'
+import { getStepChecks, getStepText, useI18n } from '../lib/i18n'
 import { isValidLanguage } from '../lib/storage'
 import { useRecipePolling } from '../lib/useRecipePolling'
 import type { Ingredient, Language } from '../types'
@@ -174,11 +174,8 @@ export function CookModePage() {
   const safeIndex = Math.min(stepIndex, recipe.steps.length - 1)
   const step = recipe.steps[safeIndex]
   const totalSteps = recipe.steps.length
-  const stepText = language === 'hi' ? step.text_hi : step.text_en
-  const checksList =
-    language === 'hi' && step.checks_hi && step.checks_hi.length > 0
-      ? step.checks_hi
-      : step.checks
+  const stepText = getStepText(step, language)
+  const checksList = getStepChecks(step, language)
   const checksState =
     checkedByStep[step.id] ?? checksList.map(() => false)
 
@@ -332,7 +329,7 @@ export function CookModePage() {
             className="inline-flex min-h-14 items-center gap-1.5 rounded-pill border border-rule bg-paper px-4 text-sm font-semibold text-ink hover:bg-paper-warm"
           >
             <ArrowLeftIcon className="h-4 w-4" />
-            <span>Recipe</span>
+            <span>{t.cookRecipeBtn}</span>
           </Link>
 
           <LanguageToggle
@@ -349,11 +346,11 @@ export function CookModePage() {
         <div>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h1 className="font-serif text-3xl font-bold text-ink sm:text-4xl">
-              Step {safeIndex + 1} of {totalSteps}
+              {t.cookStep} {safeIndex + 1} {t.cookOf} {totalSteps}
             </h1>
             {wakeLockActive && (
               <span className="rounded-pill bg-said-soft px-3 py-1 text-xs font-semibold text-said">
-                Screen staying awake
+                {t.cookScreenAwake}
               </span>
             )}
           </div>
@@ -400,13 +397,13 @@ export function CookModePage() {
           </p>
 
           <div className="mt-4">
-            <ListenButton text={stepText} lang={language} />
+            <ListenButton text={stepText} lang={language} label={t.cookListen} />
           </div>
 
           {stepIngredients.length > 0 && (
             <div className="mt-5">
               <p className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
-                Amounts in this step
+                {t.cookAmountsInStep}
               </p>
               <div className="mt-2 flex flex-wrap gap-2">
                 {stepIngredients.map((ing) => {
@@ -554,7 +551,7 @@ export function CookModePage() {
             className="inline-flex min-h-14 flex-1 items-center justify-center gap-2 rounded-pill border border-rule bg-paper px-5 text-lg font-semibold text-ink transition-colors hover:bg-paper-warm disabled:opacity-40"
           >
             <ArrowLeftIcon className="h-5 w-5" />
-            <span>Back</span>
+            <span>{t.cookPrevious}</span>
           </button>
 
           {safeIndex < totalSteps - 1 ? (
@@ -563,7 +560,7 @@ export function CookModePage() {
               onClick={() => goToStep(safeIndex + 1)}
               className="inline-flex min-h-14 flex-[1.4] items-center justify-center gap-2 rounded-pill bg-gajar px-6 text-lg font-bold text-ink shadow-card transition-colors hover:bg-gajar-hover"
             >
-              <span>Next</span>
+              <span>{t.cookNext}</span>
               <ArrowRightIcon className="h-5 w-5" />
             </button>
           ) : (
@@ -572,7 +569,7 @@ export function CookModePage() {
               className="inline-flex min-h-14 flex-[1.4] items-center justify-center gap-2 rounded-pill bg-said px-6 text-lg font-bold text-white shadow-card transition-opacity hover:opacity-95"
             >
               <CheckIcon className="h-5 w-5" />
-              <span>Finish Dish</span>
+              <span>{t.cookDone}</span>
             </Link>
           )}
         </div>

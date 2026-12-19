@@ -32,7 +32,7 @@ export function RecipeViewPage({
   onRecipeUpdated,
 }: RecipeViewPageProps) {
   const navigate = useNavigate()
-  const { lang: language } = useI18n()
+  const { lang: language, t } = useI18n()
   const videoPlayerRef = useRef<VideoPlayerHandle | null>(null)
 
   const [sourceFilter, setSourceFilter] = useState<DisplayStatus | null>(null)
@@ -160,11 +160,11 @@ export function RecipeViewPage({
           <div>
             {recipe.verified && (
               <p className="text-xs font-semibold uppercase tracking-widest text-said">
-                Checked by {recipe.verified.by}
+                {t.checkedBy} {recipe.verified.by}
               </p>
             )}
             <h1 className="mt-1 font-serif text-3xl font-bold tracking-tight text-ink sm:text-4xl">
-              {recipe.title}
+              {t.dishTitles[recipe.id] ?? recipe.title}
             </h1>
           </div>
 
@@ -174,14 +174,14 @@ export function RecipeViewPage({
               onClick={() => void handleShare()}
               className="inline-flex min-h-12 items-center rounded-pill border border-rule bg-paper px-4 text-sm font-semibold text-ink hover:bg-paper-warm"
             >
-              {shareStatus ?? 'Share'}
+              {shareStatus ?? t.shareBtn}
             </button>
             <Link
               to={`/r/${recipe.id}/cook`}
               className="inline-flex min-h-12 items-center gap-2 rounded-pill bg-gajar px-5 text-base font-semibold text-ink shadow-card transition-colors hover:bg-gajar-hover"
             >
               <PotIcon className="h-5 w-5" />
-              <span>Start Cook Mode</span>
+              <span>{t.startCookMode}</span>
             </Link>
           </div>
         </div>
@@ -193,35 +193,35 @@ export function RecipeViewPage({
         >
           {recipe.cook && (
             <span>
-              <strong className="font-semibold">Cook:</strong> {recipe.cook.name}
+              <strong className="font-semibold">{t.cookLabel}:</strong> {recipe.cook.name}
               {recipe.cook.relation ? ` (${recipe.cook.relation})` : ''}
             </span>
           )}
           {videoDurationSec !== null && (
             <span>
-              <strong className="font-semibold">Video:</strong>{' '}
+              <strong className="font-semibold">{t.videoLabel}:</strong>{' '}
               {formatDurationVerbose(videoDurationSec)}
             </span>
           )}
           <span>
-            <strong className="font-semibold">Ingredients:</strong>{' '}
+            <strong className="font-semibold">{t.ingredientsLabel}:</strong>{' '}
             {recipe.ingredients.length}
           </span>
           {recipe.prep_minutes !== undefined && (
             <span>
-              <strong className="font-semibold">Prep:</strong>{' '}
-              {recipe.prep_minutes} min
+              <strong className="font-semibold">{t.prepLabel}:</strong>{' '}
+              {recipe.prep_minutes} {t.minsUnit}
             </span>
           )}
           {recipe.cook_minutes !== undefined && (
             <span>
-              <strong className="font-semibold">Cooking time:</strong>{' '}
-              {recipe.cook_minutes} min
+              <strong className="font-semibold">{t.cookingTimeLabel}:</strong>{' '}
+              {recipe.cook_minutes} {t.minsUnit}
             </span>
           )}
           {recipe.servings !== undefined && (
             <span>
-              <strong className="font-semibold">Servings:</strong>{' '}
+              <strong className="font-semibold">{t.servingsLabel}:</strong>{' '}
               {recipe.servings}
             </span>
           )}
@@ -235,11 +235,15 @@ export function RecipeViewPage({
               <VideoPlayer
                 ref={videoPlayerRef}
                 video={recipe.video}
-                title={recipe.title}
+                title={t.dishTitles[recipe.id] ?? recipe.title}
               />
-              <p className="mt-2.5 text-sm text-ink-muted">
-                Tap a ▶ time next to any ingredient or step to jump to that
-                moment.
+              {recipe.video.credit && (
+                <p className="mt-2 text-xs font-semibold text-ink-muted">
+                  {t.creditsLabel}: {recipe.video.credit}
+                </p>
+              )}
+              <p className="mt-2 text-sm text-ink-muted">
+                {t.tapTimestampHint}
               </p>
             </div>
           </div>
@@ -279,11 +283,10 @@ export function RecipeViewPage({
                     id="ingredients-heading"
                     className="font-serif text-2xl font-semibold text-ink"
                   >
-                    Ingredients ({filteredIngredients.length})
+                    {t.ingredientsLabel} ({filteredIngredients.length})
                   </h2>
                   <p className="text-sm text-ink-muted">
-                    The cook’s own words are in quotes. Tick items as you
-                    gather them.
+                    {t.ingredientsSubtitle}
                   </p>
                 </div>
 
@@ -361,10 +364,10 @@ export function RecipeViewPage({
                   id="steps-heading"
                   className="font-serif text-2xl font-semibold text-ink"
                 >
-                  Steps ({recipe.steps.length})
+                  {t.stepsLabel} ({recipe.steps.length})
                 </h2>
                 <span className="text-xs text-ink-muted">
-                  Tap any step to watch the clip
+                  {t.stepsSubtitle}
                 </span>
               </div>
 

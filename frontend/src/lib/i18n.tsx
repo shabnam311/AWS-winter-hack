@@ -6,7 +6,7 @@ import {
   useState,
   type ReactNode,
 } from 'react'
-import type { Language } from '../types'
+import type { DisplayStatus, Ingredient, Language, Step } from '../types'
 import { getStoredLanguage, saveLanguage } from './storage'
 
 export interface LanguageOption {
@@ -78,6 +78,43 @@ export interface Translations {
   backToHome: string
   trySample: string
 
+  // Cook Mode
+  cookRecipeBtn: string
+  cookStep: string
+  cookOf: string
+  cookPrevious: string
+  cookNext: string
+  cookListen: string
+  cookHearCook: string
+  cookAmountsInStep: string
+  cookWhatToLookFor: string
+  cookStartTimer: string
+  cookScreenAwake: string
+  cookDone: string
+
+  // Recipe View & Trust Bar
+  shareBtn: string
+  linkCopied: string
+  startCookMode: string
+  cookLabel: string
+  videoLabel: string
+  ingredientsLabel: string
+  prepLabel: string
+  cookingTimeLabel: string
+  servingsLabel: string
+  creditsLabel: string
+  tapTimestampHint: string
+  ingredientsSubtitle: string
+  stepsLabel: string
+  stepsSubtitle: string
+  trustEveryAmount: string
+  trustNotSaidSummary: string
+  trustSeeQuestions: string
+  trustWhatMean: string
+  trustTapColour: string
+  trustShowAll: string
+  statusLabels: Record<DisplayStatus, { label: string; shortLabel: string; explain: string }>
+
   // Dish titles (slug -> localized title)
   dishTitles: Record<string, string>
 }
@@ -133,6 +170,46 @@ const TRANSLATIONS: Record<Language, Translations> = {
     notFoundDesc: 'Check the link you opened, or try our sample recipe.',
     backToHome: 'Back to home',
     trySample: 'Try a sample',
+
+    cookRecipeBtn: 'Recipe',
+    cookStep: 'Step',
+    cookOf: 'of',
+    cookPrevious: 'Previous',
+    cookNext: 'Next',
+    cookListen: 'Listen',
+    cookHearCook: 'Hear the cook',
+    cookAmountsInStep: 'Amounts in this step',
+    cookWhatToLookFor: 'What to look for',
+    cookStartTimer: 'Start timer',
+    cookScreenAwake: 'Screen staying awake',
+    cookDone: 'Done!',
+
+    shareBtn: 'Share',
+    linkCopied: 'Link copied',
+    startCookMode: 'Start Cook Mode',
+    cookLabel: 'Cook',
+    videoLabel: 'Video',
+    ingredientsLabel: 'Ingredients',
+    prepLabel: 'Prep',
+    cookingTimeLabel: 'Cooking time',
+    servingsLabel: 'Servings',
+    creditsLabel: 'Credits',
+    tapTimestampHint: 'Tap a ▶ time next to any ingredient or step to jump to that moment.',
+    ingredientsSubtitle: 'The cook’s own words are in quotes. Tick items as you gather them.',
+    stepsLabel: 'Steps',
+    stepsSubtitle: 'Tap any step to watch the clip',
+    trustEveryAmount: 'Every amount in this recipe comes from the cook.',
+    trustNotSaidSummary: 'not said. We did not guess.',
+    trustSeeQuestions: 'See the questions ↓',
+    trustWhatMean: 'What do these labels mean?',
+    trustTapColour: 'Tap a colour to show only those ingredients.',
+    trustShowAll: 'Show all',
+    statusLabels: {
+      said: { label: 'Cook said', shortLabel: 'said', explain: 'The cook said this amount out loud.' },
+      shown: { label: 'Shown on video', shortLabel: 'shown', explain: 'The cook did not say it, but their hand or spoon shows it.' },
+      not_said: { label: 'Not said', shortLabel: 'not said', explain: 'The cook gave no amount. We did not guess. Ask the cook.' },
+      answered: { label: 'Added by the cook', shortLabel: 'added later', explain: 'The cook answered this after the recipe was made.' },
+    },
 
     dishTitles: {
       'butter-chicken': 'Butter Chicken (Murgh Makhani)',
@@ -194,6 +271,46 @@ const TRANSLATIONS: Record<Language, Translations> = {
     backToHome: 'होम पर जाएँ',
     trySample: 'सैंपल देखें',
 
+    cookRecipeBtn: 'रेसिपी',
+    cookStep: 'चरण',
+    cookOf: 'में से',
+    cookPrevious: 'पिछला',
+    cookNext: 'अगला',
+    cookListen: 'सुनें',
+    cookHearCook: 'रसोइये को सुनें',
+    cookAmountsInStep: 'इस चरण की सामग्री',
+    cookWhatToLookFor: 'क्या देखना है',
+    cookStartTimer: 'टाइमर शुरू करें',
+    cookScreenAwake: 'स्क्रीन चालू रहेगी',
+    cookDone: 'पूरा हुआ!',
+
+    shareBtn: 'शेयर करें',
+    linkCopied: 'लिंक कॉपी हो गया',
+    startCookMode: 'कुक मोड शुरू करें',
+    cookLabel: 'रसोइया',
+    videoLabel: 'वीडियो',
+    ingredientsLabel: 'सामग्री',
+    prepLabel: 'तैयारी',
+    cookingTimeLabel: 'पकाने का समय',
+    servingsLabel: 'परोसने की मात्रा',
+    creditsLabel: 'क्रेडिट',
+    tapTimestampHint: 'उस पल को देखने के लिए किसी भी सामग्री या चरण के पास ▶ समय पर टैप करें।',
+    ingredientsSubtitle: 'रसोइये के अपने शब्द उद्धरण में हैं। सामान इकट्ठा करते समय टिक करें।',
+    stepsLabel: 'चरण',
+    stepsSubtitle: 'क्लिप देखने के लिए किसी भी चरण पर टैप करें',
+    trustEveryAmount: 'इस रेसिपी की हर मात्रा रसोइये ने खुद बताई है।',
+    trustNotSaidSummary: 'नहीं बताया गया। हमने अंदाज़ा नहीं लगाया।',
+    trustSeeQuestions: 'सवाल देखें ↓',
+    trustWhatMean: 'इन लेबल का क्या मतलब है?',
+    trustTapColour: 'केवल वही सामग्री देखने के लिए रंग पर टैप करें।',
+    trustShowAll: 'सभी दिखाएँ',
+    statusLabels: {
+      said: { label: 'रसोइये ने कहा', shortLabel: 'कहा', explain: 'रसोइये ने यह मात्रा बोलकर बताई।' },
+      shown: { label: 'वीडियो में दिखाया', shortLabel: 'दिखाया', explain: 'रसोइये ने बोला नहीं, पर हाथ या चम्मच से दिखाया।' },
+      not_said: { label: 'नहीं बताया', shortLabel: 'नहीं बताया', explain: 'मात्रा नहीं बताई गई। हमने अंदाज़ा नहीं लगाया।' },
+      answered: { label: 'रसोइये ने जोड़ा', shortLabel: 'बाद में जोड़ा', explain: 'रेसिपी बनने के बाद रसोइये ने जवाब दिया।' },
+    },
+
     dishTitles: {
       'butter-chicken': 'बटर चिकन (मुर्ग़ मखनी)',
       'hyderabadi-biryani': 'हैदराबादी चिकन दम बिरयानी',
@@ -253,6 +370,46 @@ const TRANSLATIONS: Record<Language, Translations> = {
     notFoundDesc: 'اپنا لنک چیک کریں یا ہماری سیمپل ترکیب آزمائیں۔',
     backToHome: 'ہوم پر جائیں',
     trySample: 'سیمپل دیکھیں',
+
+    cookRecipeBtn: 'ترکیب',
+    cookStep: 'مرحلہ',
+    cookOf: 'از',
+    cookPrevious: 'پچھلا',
+    cookNext: 'اگلا',
+    cookListen: 'سنیں',
+    cookHearCook: 'باورچی کو سنیں',
+    cookAmountsInStep: 'اس مرحلے کے اجزاء',
+    cookWhatToLookFor: 'کیا دیکھنا ہے',
+    cookStartTimer: 'ٹائمر شروع کریں',
+    cookScreenAwake: 'اسکرین جاگتی رہے گی',
+    cookDone: 'مکمل!',
+
+    shareBtn: 'شیئر کریں',
+    linkCopied: 'لنک کاپی ہو گیا',
+    startCookMode: 'کک موڈ شروع کریں',
+    cookLabel: 'باورچی',
+    videoLabel: 'ویڈیو',
+    ingredientsLabel: 'اجزاء',
+    prepLabel: 'تیاری',
+    cookingTimeLabel: 'پکانے کا وقت',
+    servingsLabel: 'افراد کے لیے',
+    creditsLabel: 'کریڈٹس',
+    tapTimestampHint: 'وہ لمحہ دیکھنے کے لیے کسی بھی جز یا مرحلے کے ساتھ ▶ وقت پر ٹیپ کریں۔',
+    ingredientsSubtitle: 'باورچی کے اپنے الفاظ واوین میں ہیں۔ سامان جمع کرتے وقت نشان لگائیں۔',
+    stepsLabel: 'مراحل',
+    stepsSubtitle: 'کلپ دیکھنے کے لیے کسی بھی مرحلے پر ٹیپ کریں',
+    trustEveryAmount: 'اس ترکیب کی ہر مقدار باورچی نے خود بتائی ہے۔',
+    trustNotSaidSummary: 'نہیں بتایا گیا۔ ہم نے اندازہ نہیں لگایا۔',
+    trustSeeQuestions: 'سوالات دیکھیں ↓',
+    trustWhatMean: 'ان لیبلز کا کیا مطلب ہے؟',
+    trustTapColour: 'صرف وہ اجزاء دیکھنے کے لیے رنگ پر ٹیپ کریں۔',
+    trustShowAll: 'سب دکھائیں',
+    statusLabels: {
+      said: { label: 'باورچی نے کہا', shortLabel: 'کہا', explain: 'باورچی نے یہ مقدار بول کر بتائی۔' },
+      shown: { label: 'ویڈیو میں دکھایا', shortLabel: 'دکھایا', explain: 'باورچی نے بولا نہیں، مگر ہاتھ یا چمچ سے دکھایا۔' },
+      not_said: { label: 'نہیں بتایا', shortLabel: 'نہیں بتایا', explain: 'مقدار نہیں بتائی گئی۔ ہم نے اندازہ نہیں لگایا۔' },
+      answered: { label: 'باورچی نے شامل کیا', shortLabel: 'بعد میں شامل', explain: 'ترکیب بننے کے بعد باورچی نے جواب دیا۔' },
+    },
 
     dishTitles: {
       'butter-chicken': 'بٹر چکن (مرغ مکھنی)',
@@ -314,6 +471,46 @@ const TRANSLATIONS: Record<Language, Translations> = {
     backToHome: 'முகப்புக்குச் செல்',
     trySample: 'மாதிரியைப் பார்',
 
+    cookRecipeBtn: 'சமையல்',
+    cookStep: 'படி',
+    cookOf: '/',
+    cookPrevious: 'முந்தையது',
+    cookNext: 'அடுத்தது',
+    cookListen: 'கேளுங்கள்',
+    cookHearCook: 'சமையல்காரர் குரல்',
+    cookAmountsInStep: 'இந்தப் படியின் அளவுகள்',
+    cookWhatToLookFor: 'கவனிக்க வேண்டியவை',
+    cookStartTimer: 'டைமர் தொடங்கு',
+    cookScreenAwake: 'திரை விழித்திருக்கும்',
+    cookDone: 'முடிந்தது!',
+
+    shareBtn: 'பகிர்',
+    linkCopied: 'இணைப்பு நகலெடுக்கப்பட்டது',
+    startCookMode: 'சமையல் பயன்முறை',
+    cookLabel: 'சமையல்காரர்',
+    videoLabel: 'வீடியோ',
+    ingredientsLabel: 'பொருட்கள்',
+    prepLabel: 'தயாரிப்பு',
+    cookingTimeLabel: 'சமைக்கும் நேரம்',
+    servingsLabel: 'பரிமாறும் அளவு',
+    creditsLabel: 'நன்றி',
+    tapTimestampHint: 'அந்தத் தருணத்தைப் பார்க்க எந்தப் பொருள் அல்லது படியின் ▶ நேரத்தையும் தட்டவும்.',
+    ingredientsSubtitle: 'சமையல்காரரின் சொந்த வார்த்தைகள் மேற்கோளில் உள்ளன. சேகரிக்கும்போது டிக் செய்யவும்.',
+    stepsLabel: 'படிகள்',
+    stepsSubtitle: 'வீடியோவைப் பார்க்க எந்தப் படியையும் தட்டவும்',
+    trustEveryAmount: 'இந்தச் சமையலின் ஒவ்வொரு அளவும் சமையல்காரரிடமிருந்து வந்தது.',
+    trustNotSaidSummary: 'சொல்லப்படவில்லை. நாங்கள் ஊகிக்கவில்லை.',
+    trustSeeQuestions: 'கேள்விகளைப் பார்க்க ↓',
+    trustWhatMean: 'இந்த லேபிள்களின் அர்த்தம் என்ன?',
+    trustTapColour: 'அந்தப் பொருட்களை மட்டும் காண நிறத்தைத் தட்டவும்.',
+    trustShowAll: 'அனைத்தையும் காட்டு',
+    statusLabels: {
+      said: { label: 'சமையல்காரர் சொன்னது', shortLabel: 'சொன்னது', explain: 'சமையல்காரர் இந்த அளவை வாய்மொழியாகச் சொன்னார்.' },
+      shown: { label: 'வீடியோவில் காட்டியது', shortLabel: 'காட்டியது', explain: 'சொல்லவில்லை, ஆனால் கை அல்லது கரண்டியால் காட்டினார்.' },
+      not_said: { label: 'சொல்லவில்லை', shortLabel: 'சொல்லவில்லை', explain: 'அளவு சொல்லப்படவில்லை. நாங்கள் ஊகிக்கவில்லை.' },
+      answered: { label: 'சமையல்காரர் சேர்த்தது', shortLabel: 'பின்னர் சேர்த்தது', explain: 'குறிப்பு உருவாக்கப்பட்ட பிறகு சமையல்காரர் பதிலளித்தார்.' },
+    },
+
     dishTitles: {
       'butter-chicken': 'பட்டர் சிக்கன் (முர்க் மக்னி)',
       'hyderabadi-biryani': 'ஹைதராபாத் சிக்கன் தம் பிரியாணி',
@@ -374,6 +571,46 @@ const TRANSLATIONS: Record<Language, Translations> = {
     backToHome: 'హోమ్‌కు వెళ్ళండి',
     trySample: 'నమూనా చూడండి',
 
+    cookRecipeBtn: 'వంటకం',
+    cookStep: 'స్టెప్',
+    cookOf: '/',
+    cookPrevious: 'మునుపటి',
+    cookNext: 'తదుపరి',
+    cookListen: 'వినండి',
+    cookHearCook: 'వంటవారిని వినండి',
+    cookAmountsInStep: 'ఈ స్టెప్‌లోని కొలతలు',
+    cookWhatToLookFor: 'గమనించాల్సినవి',
+    cookStartTimer: 'టైమర్ ప్రారంభించండి',
+    cookScreenAwake: 'స్క్రీన్ ఆన్‌లో ఉంటుంది',
+    cookDone: 'పూర్తయింది!',
+
+    shareBtn: 'షేర్ చేయండి',
+    linkCopied: 'లింక్ కాపీ చేయబడింది',
+    startCookMode: 'కుక్ మోడ్ ప్రారంభించండి',
+    cookLabel: 'వంటవారు',
+    videoLabel: 'వీడియో',
+    ingredientsLabel: 'పదార్థాలు',
+    prepLabel: 'తయారీ',
+    cookingTimeLabel: 'వండే సమయం',
+    servingsLabel: 'వడ్డించే పరిమాణం',
+    creditsLabel: 'క్రెడిట్స్',
+    tapTimestampHint: 'ఆ క్షణాన్ని చూడటానికి ఏదైనా పదార్థం లేదా స్టెప్ పక్కన ఉన్న ▶ సమయంపై నొక్కండి.',
+    ingredientsSubtitle: 'వంటవారి సొంత మాటలు కోట్స్‌లో ఉన్నాయి. సిద్ధం చేసుకునేటప్పుడు టిక్ చేయండి.',
+    stepsLabel: 'దశలు',
+    stepsSubtitle: 'క్లిప్ చూడటానికి ఏదైనా దశపై నొక్కండి',
+    trustEveryAmount: 'ఈ వంటకంలోని ప్రతి కొలత వంటవారి నుండే వచ్చింది.',
+    trustNotSaidSummary: 'చెప్పలేదు. మేము ఊహించలేదు.',
+    trustSeeQuestions: 'ప్రశ్నలు చూడండి ↓',
+    trustWhatMean: 'ఈ లేబుల్స్ అర్థం ఏమిటి?',
+    trustTapColour: 'ఆ పదార్థాలను మాత్రమే చూడటానికి రంగుపై నొక్కండి.',
+    trustShowAll: 'అన్నీ చూపించు',
+    statusLabels: {
+      said: { label: 'వంటవారు చెప్పారు', shortLabel: 'చెప్పారు', explain: 'వంటవారు ఈ కొలతను మాటల్లో చెప్పారు.' },
+      shown: { label: 'వీడియోలో చూపించారు', shortLabel: 'చూపించారు', explain: 'చెప్పలేదు కానీ చేతితో లేదా గరిటెతో చూపించారు.' },
+      not_said: { label: 'చెప్పలేదు', shortLabel: 'చెప్పలేదు', explain: 'కొలత చెప్పలేదు. మేము ఊహించలేదు.' },
+      answered: { label: 'వంటవారు చేర్చారు', shortLabel: 'తర్వాత చేర్చారు', explain: 'వంటకం తయారయ్యాక వంటవారు సమాధానం చెప్పారు.' },
+    },
+
     dishTitles: {
       'butter-chicken': 'బటర్ చికెన్ (ముర్గ్ మఖనీ)',
       'hyderabadi-biryani': 'హైదరాబాదీ చికెన్ దమ్ బిర్యానీ',
@@ -429,4 +666,48 @@ export function useI18n(): I18nContextValue {
     throw new Error('useI18n must be used within an I18nProvider')
   }
   return ctx
+}
+
+export function getStepText(step: Step, lang: Language): string {
+  switch (lang) {
+    case 'hi':
+      return step.text_hi || step.text_en
+    case 'ur':
+      return step.text_ur || step.text_en
+    case 'ta':
+      return step.text_ta || step.text_en
+    case 'te':
+      return step.text_te || step.text_en
+    default:
+      return step.text_en
+  }
+}
+
+export function getStepChecks(step: Step, lang: Language): string[] {
+  const localized =
+    lang === 'hi'
+      ? step.checks_hi
+      : lang === 'ur'
+        ? step.checks_ur
+        : lang === 'ta'
+          ? step.checks_ta
+          : lang === 'te'
+            ? step.checks_te
+            : step.checks
+  return localized && localized.length > 0 ? localized : step.checks
+}
+
+export function getIngredientName(ing: Ingredient, lang: Language): string {
+  switch (lang) {
+    case 'hi':
+      return ing.name_hi || ing.name
+    case 'ur':
+      return ing.name_ur || ing.name
+    case 'ta':
+      return ing.name_ta || ing.name
+    case 'te':
+      return ing.name_te || ing.name
+    default:
+      return ing.name
+  }
 }

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { captureFrameAt } from '../lib/extractFrames'
 import { formatDurationVerbose, formatTimestamp } from '../lib/format'
+import { getStepChecks, getStepText } from '../lib/i18n'
 import { scaleIngredient } from '../lib/scale'
 import { DISPLAY_STATUS_META, getDisplayStatus } from '../lib/status'
 import type { Ingredient, Language, RecipeVideo, Step } from '../types'
@@ -30,12 +31,9 @@ export function StepCard({
   scale,
   onSeek,
 }: StepCardProps) {
-  const stepText = language === 'hi' ? step.text_hi : step.text_en
+  const stepText = getStepText(step, language)
   const stepLabel = `Step ${index + 1}`
-  const checksList =
-    language === 'hi' && step.checks_hi && step.checks_hi.length > 0
-      ? step.checks_hi
-      : step.checks
+  const checksList = getStepChecks(step, language)
 
   const [capturedFrame, setCapturedFrame] = useState<string | null>(null)
 

@@ -163,12 +163,12 @@
 
 /* Language-specific typography & dynamic sizing normalization */
 html[data-lang="en"] body {
-  font-family: "Playwrite ID", "Inter", system-ui, sans-serif;
-  font-size: 0.92rem;
+  font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+  font-size: 1rem;
   line-height: 1.55;
 }
 html[data-lang="en"] .font-serif {
-  font-family: "Playwrite ID", "Fraunces", Georgia, serif;
+  font-family: "Fraunces", Georgia, Cambria, serif;
 }
 
 html[data-lang="hi"] body,
