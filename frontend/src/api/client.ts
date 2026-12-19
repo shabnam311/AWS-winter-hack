@@ -1,4 +1,9 @@
-import { getEditKey, saveEditKey } from '../lib/storage'
+import {
+  getEditKey,
+  getSavedHomepageRecipes,
+  saveEditKey,
+  saveHomepageRecipe,
+} from '../lib/storage'
 import type {
   AnswerPayload,
   CreateRecipeResponse,
@@ -189,22 +194,98 @@ export async function startProcessing(id: string): Promise<void> {
 
 let galleryCache: GalleryRecipeSummary[] | null = null
 
+export function clearGalleryCache(): void {
+  galleryCache = null
+}
+
 export async function listGalleryRecipes(): Promise<GalleryRecipeSummary[]> {
   if (galleryCache) {
     return galleryCache
   }
+  const results: GalleryRecipeSummary[] = []
+  const seen = new Set<string>()
+
+  const pushItems = (items: GalleryRecipeSummary[]) => {
+    for (const item of items) {
+      if (!seen.has(item.slug)) {
+        seen.add(item.slug)
+        results.push(item)
+      }
+    }
+  }
+
+  if (USE_MOCK) {
+    pushItems(getSavedHomepageRecipes())
+  } else {
+    try {
+      const apiRaw = await requestJson<unknown>('/gallery', { method: 'GET' })
+      pushItems(mapGalleryIndex(apiRaw))
+    } catch {
+      // Ignore if backend gallery is unavailable
+    }
+  }
+
   try {
     const response = await fetch('/recipes/index.json', { method: 'GET' })
-    if (!response.ok) {
-      return []
+    if (response.ok) {
+      const raw = (await response.json()) as unknown
+      pushItems(mapGalleryIndex(raw))
     }
-    const raw = (await response.json()) as unknown
-    const mapped = mapGalleryIndex(raw)
-    galleryCache = mapped
-    return mapped
   } catch {
-    return []
+    // Ignore static index errors
   }
+
+  galleryCache = results
+  return results
+}
+
+export async function publishRecipeToHomepage(
+  recipe: Recipe,
+  thumbDataUrl: string | null,
+): Promise<void> {
+  const counts = { said: 0, shown: 0, not_said: 0, answered: 0 }
+  for (const ing of recipe.ingredients) {
+    if (ing.corrected) counts.answered += 1
+    else if (ing.quantity === null) counts.not_said += 1
+    else if (ing.source === 'shown') counts.shown += 1
+    else if (ing.source === 'said') counts.said += 1
+    else counts.not_said += 1
+  }
+  const durationSec =
+    recipe.duration_sec ??
+    recipe.steps.reduce((max, s) => Math.max(max, s.end), 0)
+
+  const summary: GalleryRecipeSummary = {
+    slug: recipe.id,
+    title: recipe.title,
+    cook: recipe.cook ?? { name: 'Home cook' },
+    tags: [],
+    duration_sec: durationSec,
+    thumb: thumbDataUrl ?? recipe.steps[0]?.frame_url,
+    counts,
+    verified: recipe.verified,
+    video: recipe.video,
+  }
+
+  if (USE_MOCK) {
+    saveHomepageRecipe(summary)
+    clearGalleryCache()
+    return
+  }
+
+  const editKey = getEditKey(recipe.id)
+  if (!editKey) {
+    throw new ApiError('This browser does not have edit access for this recipe.', 403)
+  }
+  await requestJson<void>(`/recipes/${encodeURIComponent(recipe.id)}/publish`, {
+    method: 'POST',
+    headers: {
+      'X-Edit-Key': editKey,
+    },
+    body: JSON.stringify({ thumb: thumbDataUrl }),
+  })
+  saveHomepageRecipe(summary)
+  clearGalleryCache()
 }
 
 export async function getRecipe(id: string): Promise<Recipe> {

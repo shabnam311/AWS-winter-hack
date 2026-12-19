@@ -1,6 +1,12 @@
 import { useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { USE_MOCK, deleteRecipe, submitAnswer } from '../api/client'
+import {
+  USE_MOCK,
+  deleteRecipe,
+  publishRecipeToHomepage,
+  submitAnswer,
+} from '../api/client'
+import { captureFrameAt } from '../lib/extractFrames'
 import { formatDurationVerbose, formatTimestamp } from '../lib/format'
 import { useI18n } from '../lib/i18n'
 import { scaleIngredient } from '../lib/scale'
@@ -8,6 +14,7 @@ import { getDisplayStatus } from '../lib/status'
 import {
   getEditKey,
   getIngredientTicks,
+  isRecipeSavedToHomepage,
   saveIngredientTicks,
 } from '../lib/storage'
 import type { DisplayStatus, Recipe } from '../types'
@@ -44,6 +51,12 @@ export function RecipeViewPage({
   const [deleteOpen, setDeleteOpen] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const [deleteError, setDeleteError] = useState<string | null>(null)
+  const [savedToHome, setSavedToHome] = useState(() =>
+    isRecipeSavedToHomepage(recipe.id),
+  )
+  const [savingToHome, setSavingToHome] = useState(false)
+  const [dismissSavePrompt, setDismissSavePrompt] = useState(false)
+  const [saveHomeError, setSaveHomeError] = useState<string | null>(null)
 
   const editKey = getEditKey(recipe.id)
   const canEdit = Boolean(editKey)
@@ -140,6 +153,26 @@ export function RecipeViewPage({
     }
   }
 
+  const handleSaveToHomepage = async () => {
+    setSavingToHome(true)
+    setSaveHomeError(null)
+    try {
+      let thumbDataUrl: string | null = null
+      if (recipe.video.kind === 'file' && recipe.video.url) {
+        const seekAt = recipe.steps[0]?.end ?? 2
+        thumbDataUrl = await captureFrameAt(recipe.video.url, seekAt)
+      }
+      await publishRecipeToHomepage(recipe, thumbDataUrl)
+      setSavedToHome(true)
+    } catch (err) {
+      setSaveHomeError(
+        err instanceof Error ? err.message : 'Could not save recipe to homepage.',
+      )
+    } finally {
+      setSavingToHome(false)
+    }
+  }
+
   const showSampleBanner =
     recipe.is_sample === true || (USE_MOCK && recipe.is_sample !== false)
 
@@ -155,6 +188,61 @@ export function RecipeViewPage({
       )}
 
       <div className="mx-auto max-w-6xl px-4 py-6 sm:py-8">
+        {/* Save to Homepage Prompt (after upload / AI result) */}
+        {canEdit && recipe.status === 'READY' && !dismissSavePrompt && (
+          <div
+            role="region"
+            aria-label={t.savePromptTitle}
+            className="no-print mb-6 flex flex-wrap items-center justify-between gap-4 rounded-card border border-gajar/40 bg-gajar-soft/45 p-4 shadow-card"
+          >
+            {savedToHome ? (
+              <div className="flex w-full flex-wrap items-center justify-between gap-3">
+                <p className="font-semibold text-said">{t.savePromptSaved}</p>
+                <Link
+                  to="/"
+                  className="inline-flex min-h-11 items-center rounded-pill bg-gajar px-5 text-sm font-bold text-ink hover:bg-gajar-hover"
+                >
+                  {t.savePromptViewHome}
+                </Link>
+              </div>
+            ) : (
+              <>
+                <div className="min-w-0 flex-1">
+                  <p className="font-serif text-lg font-bold text-ink">
+                    {t.savePromptTitle}
+                  </p>
+                  <p className="mt-0.5 text-sm text-ink-muted">
+                    {t.savePromptDesc}
+                  </p>
+                  {saveHomeError && (
+                    <p className="mt-1 text-xs font-semibold text-danger">
+                      {saveHomeError}
+                    </p>
+                  )}
+                </div>
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <button
+                    type="button"
+                    disabled={savingToHome}
+                    onClick={() => void handleSaveToHomepage()}
+                    className="inline-flex min-h-11 items-center rounded-pill bg-gajar px-5 text-sm font-bold text-ink shadow-card transition-colors hover:bg-gajar-hover disabled:opacity-60"
+                  >
+                    {savingToHome ? t.savePromptSaving : t.savePromptYes}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={savingToHome}
+                    onClick={() => setDismissSavePrompt(true)}
+                    className="inline-flex min-h-11 items-center rounded-pill border border-rule bg-paper px-4 text-sm font-semibold text-ink hover:bg-paper-warm"
+                  >
+                    {t.savePromptNo}
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
+        )}
+
         {/* Title & top action bar */}
         <div className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
