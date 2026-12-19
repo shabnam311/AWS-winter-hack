@@ -1,41 +1,36 @@
 import { Link } from 'react-router'
-import { formatDurationVerbose } from '../lib/format'
-import { DISPLAY_STATUS_META } from '../lib/status'
-import type { DisplayStatus, GalleryRecipeSummary } from '../types'
-import { PotIcon } from './Icons'
+import { useI18n } from '../lib/i18n'
+import type { GalleryRecipeSummary } from '../types'
+import { PotIcon, TimerIcon } from './Icons'
 
 interface GalleryCardProps {
   item: GalleryRecipeSummary
 }
 
-const ORDER: DisplayStatus[] = ['said', 'shown', 'not_said', 'answered']
-
 export function GalleryCard({ item }: GalleryCardProps) {
+  const { t } = useI18n()
+
   const thumbUrl =
     item.thumb ??
     (item.video.kind === 'youtube'
       ? `https://i.ytimg.com/vi/${encodeURIComponent(item.video.id)}/hqdefault.jpg`
       : null)
 
-  const total = Math.max(
-    1,
-    item.counts.said +
-      item.counts.shown +
-      item.counts.not_said +
-      item.counts.answered,
-  )
+  const displayTitle = t.dishTitles[item.slug] ?? item.title
+  const minutes = Math.max(1, Math.round(item.duration_sec / 60))
 
   return (
     <Link
       to={`/r/${encodeURIComponent(item.slug)}`}
-      className="group flex flex-col overflow-hidden rounded-card border border-rule bg-paper shadow-card transition-colors hover:border-gajar"
+      className="group flex h-72 flex-col overflow-hidden rounded-card border border-rule bg-paper shadow-card transition-all hover:border-gajar hover:shadow-sticky"
     >
-      <div className="aspect-video w-full overflow-hidden bg-paper-warm">
+      {/* Top half: juicy food image */}
+      <div className="h-1/2 w-full shrink-0 overflow-hidden bg-paper-warm">
         {thumbUrl ? (
           <img
             src={thumbUrl}
-            alt={`Cooking preview for ${item.title}`}
-            className="h-full w-full object-cover transition-transform group-hover:scale-[1.02]"
+            alt={displayTitle}
+            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
           />
         ) : (
           <div className="flex h-full w-full items-center justify-center text-ink-muted">
@@ -44,47 +39,27 @@ export function GalleryCard({ item }: GalleryCardProps) {
         )}
       </div>
 
-      <div className="flex flex-1 flex-col justify-between p-4">
+      {/* Bottom half (cut horizontally): dish name and time to complete */}
+      <div className="flex h-1/2 flex-col justify-between border-t border-rule bg-paper p-4">
         <div>
           {item.verified && (
-            <p className="text-xs font-semibold uppercase tracking-wider text-said">
-              Checked by {item.verified.by}
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-said">
+              {t.checkedBy} {item.verified.by}
             </p>
           )}
-          <h3 className="mt-1 font-serif text-lg font-semibold text-ink group-hover:text-gajar-hover">
-            {item.title}
+          <h3 className="mt-0.5 line-clamp-2 font-serif text-lg font-bold leading-snug text-ink group-hover:text-gajar-hover">
+            {displayTitle}
           </h3>
-          <p className="mt-1 text-xs text-ink-muted">
-            {item.cook.name}
-            {item.cook.relation ? ` (${item.cook.relation})` : ''} ·{' '}
-            {formatDurationVerbose(item.duration_sec)}
-          </p>
         </div>
 
-        <div className="mt-3">
-          {/* Mini 4-colour trust bar */}
-          <div
-            aria-hidden="true"
-            className="flex h-2.5 w-full overflow-hidden rounded-pill bg-skeleton"
-          >
-            {ORDER.map((status) => {
-              const count = item.counts[status]
-              if (count <= 0) return null
-              const widthPct = (count / total) * 100
-              return (
-                <div
-                  key={status}
-                  style={{ width: `${widthPct}%` }}
-                  className={`h-full ${DISPLAY_STATUS_META[status].barClass}`}
-                />
-              )
-            })}
-          </div>
-          <p className="mt-1.5 text-xs text-ink-muted">
-            {ORDER.filter((s) => item.counts[s] > 0)
-              .map((s) => `${item.counts[s]} ${DISPLAY_STATUS_META[s].shortLabel}`)
-              .join(' · ')}
-          </p>
+        <div className="flex items-center justify-between gap-2 text-sm text-ink-muted">
+          <span className="inline-flex items-center gap-1.5 font-semibold text-ink">
+            <TimerIcon className="h-4 w-4 shrink-0 text-gajar" />
+            <span>
+              {minutes} {t.minsUnit}
+            </span>
+          </span>
+          <span className="truncate text-xs">{item.cook.name}</span>
         </div>
       </div>
     </Link>

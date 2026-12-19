@@ -11,7 +11,7 @@ export type Source = 'said' | 'shown' | 'unknown'
 
 export type DisplayStatus = 'said' | 'shown' | 'answered' | 'not_said'
 
-export type Language = 'en' | 'hi'
+export type Language = 'en' | 'hi' | 'ur' | 'ta' | 'te'
 
 export interface Ingredient {
   id: string

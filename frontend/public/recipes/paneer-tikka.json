@@ -1,0 +1,44 @@
+{
+  "id": "paneer-tikka",
+  "title": "Smoky Paneer Tikka",
+  "status": "READY",
+  "video": { "kind": "file", "url": "/sample.mp4" },
+  "duration_sec": 2100,
+  "prep_minutes": 15,
+  "cook_minutes": 20,
+  "servings": 4,
+  "cook": { "name": "Rajesh Sharma", "relation": "Chacha" },
+  "verified": { "by": "Cook" },
+  "ingredients": [
+    { "id": "pt-1", "name": "Fresh malai paneer cubes", "quantity": "400", "unit": "g", "source": "said", "her_words": "Chaar sau gram taze paneer ke bade tukde", "at": 14 },
+    { "id": "pt-2", "name": "Thick hung curd", "quantity": "3/4", "unit": "cup", "source": "said", "her_words": "Pauna cup chhanna hua dahi", "at": 28 },
+    { "id": "pt-3", "name": "Bell peppers & red onion petals", "quantity": "2", "unit": "cups", "source": "shown", "her_words": "Shimla mirch aur pyaaz ke chaukone tukde", "at": 45 },
+    { "id": "pt-4", "name": "Mustard oil", "quantity": null, "unit": null, "source": "unknown", "her_words": "Thoda sarson ka tel dhuan nikalne tak", "at": 62 }
+  ],
+  "steps": [
+    {
+      "id": "pt-s1",
+      "text_en": "Whisk hung curd with mustard oil, roasted besan, ajwain, Kashmiri chili, and chaat masala; coat paneer and veggies.",
+      "text_hi": "दही में सरसों का तेल, भुना बेसन, अजवाइन, कश्मीरी मिर्च और चाट मसाला फेंटकर पनीर व सब्ज़ियाँ लपेटें।",
+      "start": 10,
+      "end": 75,
+      "checks": ["Marinade clings thickly to paneer"],
+      "ingredient_ids": ["pt-1", "pt-2", "pt-3", "pt-4"],
+      "timer_seconds": 900,
+      "needs_review": false
+    },
+    {
+      "id": "pt-s2",
+      "text_en": "Thread onto skewers and grill or pan-roast with butter until charred spots appear, then serve with mint chutney.",
+      "text_hi": "सींक में लगाकर मक्खन के साथ सुनहरा सेंक लें और हरी पुदीना चटनी के साथ परोसें।",
+      "start": 75,
+      "end": 135,
+      "checks": ["Charred edges on paneer and peppers"],
+      "timer_seconds": 600,
+      "needs_review": false
+    }
+  ],
+  "questions": [
+    { "id": "q-pt-1", "ingredient_id": "pt-4", "text": "How many tablespoons of mustard oil?" }
+  ]
+}

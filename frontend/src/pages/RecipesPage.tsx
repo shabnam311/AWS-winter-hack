@@ -4,8 +4,10 @@ import { listGalleryRecipes } from '../api/client'
 import type { GalleryRecipeSummary } from '../types'
 import { GalleryCard } from '../components/GalleryCard'
 import { Layout } from '../components/Layout'
+import { useI18n } from '../lib/i18n'
 
 export function RecipesPage() {
+  const { t } = useI18n()
   const [gallery, setGallery] = useState<GalleryRecipeSummary[]>([])
   const [loaded, setLoaded] = useState(false)
   const [selectedTag, setSelectedTag] = useState<string | null>(null)
@@ -43,17 +45,17 @@ export function RecipesPage() {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="text-xs font-semibold uppercase tracking-widest text-gajar">
-              Kitchen Archive
+              {t.kitchenArchive}
             </p>
             <h1 className="mt-1 font-serif text-3xl font-bold text-ink sm:text-4xl">
-              Recipes from real kitchens
+              {t.galleryHeading}
             </h1>
           </div>
           <Link
             to="/"
             className="inline-flex min-h-11 items-center rounded-pill border border-rule bg-paper px-4 text-sm font-semibold text-ink hover:bg-paper-warm"
           >
-            Back home
+            {t.backHome}
           </Link>
         </div>
 
@@ -73,7 +75,7 @@ export function RecipesPage() {
                   : 'border-rule bg-paper text-ink hover:bg-paper-warm'
               }`}
             >
-              All ({gallery.length})
+              {t.allTag} ({gallery.length})
             </button>
             {allTags.map((tag) => (
               <button

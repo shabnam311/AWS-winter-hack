@@ -8,6 +8,7 @@ import {
   getEditKey,
   getIngredientTicks,
   getStoredLanguage,
+  isValidLanguage,
   saveIngredientTicks,
   saveLanguage,
 } from '../lib/storage'
@@ -51,8 +52,7 @@ export function RecipeViewPage({
   const [deleteError, setDeleteError] = useState<string | null>(null)
 
   const urlLang = searchParams.get('lang')
-  const language: Language =
-    urlLang === 'hi' || urlLang === 'en' ? urlLang : storedLanguage
+  const language: Language = isValidLanguage(urlLang) ? urlLang : storedLanguage
 
   const editKey = getEditKey(recipe.id)
   const canEdit = Boolean(editKey)

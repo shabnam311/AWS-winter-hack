@@ -1,9 +1,10 @@
 import { speak } from '../lib/speak'
+import type { Language } from '../types'
 import { SpeakerIcon } from './Icons'
 
 interface ListenButtonProps {
   text: string
-  lang?: 'hi' | 'en'
+  lang?: Language
   label?: string
 }
 

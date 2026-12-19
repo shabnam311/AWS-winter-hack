@@ -1,1 +1,68 @@
-[]
+[
+  {
+    "slug": "butter-chicken",
+    "title": "Butter Chicken (Murgh Makhani)",
+    "cook": { "name": "Harpreet Kaur", "relation": "Bua" },
+    "tags": ["North Indian", "Curry", "Chicken"],
+    "duration_sec": 2700,
+    "thumb": "/recipes/images/butter-chicken.jpg",
+    "counts": { "said": 6, "shown": 2, "not_said": 1, "answered": 1 },
+    "verified": { "by": "Family" },
+    "video": { "kind": "file", "url": "/sample.mp4" }
+  },
+  {
+    "slug": "hyderabadi-biryani",
+    "title": "Hyderabadi Chicken Dum Biryani",
+    "cook": { "name": "Zainab Begum", "relation": "Nani" },
+    "tags": ["Hyderabadi", "Rice", "Festive"],
+    "duration_sec": 3600,
+    "thumb": "/recipes/images/hyderabadi-biryani.jpg",
+    "counts": { "said": 7, "shown": 2, "not_said": 1, "answered": 0 },
+    "verified": { "by": "Cook" },
+    "video": { "kind": "file", "url": "/sample.mp4" }
+  },
+  {
+    "slug": "masala-dosa",
+    "title": "Crispy Masala Dosa",
+    "cook": { "name": "Lakshmi Amma", "relation": "Paati" },
+    "tags": ["South Indian", "Breakfast", "Vegetarian"],
+    "duration_sec": 1800,
+    "thumb": "/recipes/images/masala-dosa.jpg",
+    "counts": { "said": 5, "shown": 2, "not_said": 0, "answered": 1 },
+    "verified": { "by": "Family" },
+    "video": { "kind": "file", "url": "/sample.mp4" }
+  },
+  {
+    "slug": "paneer-tikka",
+    "title": "Smoky Paneer Tikka",
+    "cook": { "name": "Rajesh Sharma", "relation": "Chacha" },
+    "tags": ["North Indian", "Starter", "Vegetarian"],
+    "duration_sec": 2100,
+    "thumb": "/recipes/images/paneer-tikka.jpg",
+    "counts": { "said": 5, "shown": 3, "not_said": 1, "answered": 0 },
+    "verified": { "by": "Cook" },
+    "video": { "kind": "file", "url": "/sample.mp4" }
+  },
+  {
+    "slug": "chole-bhature",
+    "title": "Punjabi Chole Bhature",
+    "cook": { "name": "Sunita Devi", "relation": "Maasi" },
+    "tags": ["Punjabi", "Street Food", "Vegetarian"],
+    "duration_sec": 2400,
+    "thumb": "/recipes/images/chole-bhature.jpg",
+    "counts": { "said": 6, "shown": 1, "not_said": 1, "answered": 1 },
+    "verified": { "by": "Family" },
+    "video": { "kind": "file", "url": "/sample.mp4" }
+  },
+  {
+    "slug": "gulab-jamun",
+    "title": "Warm Gulab Jamun",
+    "cook": { "name": "Meenakshi", "relation": "Dadi" },
+    "tags": ["Dessert", "Festive", "Sweet"],
+    "duration_sec": 2100,
+    "thumb": "/recipes/images/gulab-jamun.jpg",
+    "counts": { "said": 4, "shown": 2, "not_said": 0, "answered": 1 },
+    "verified": { "by": "Family" },
+    "video": { "kind": "file", "url": "/sample.mp4" }
+  }
+]

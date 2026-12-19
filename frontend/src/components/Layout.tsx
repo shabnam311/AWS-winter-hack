@@ -1,8 +1,9 @@
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { USE_MOCK } from '../api/client'
+import { LANGUAGES, useI18n } from '../lib/i18n'
 import { applyTextSize, getStoredTextSize } from '../lib/textSize'
-import { NotebookIcon } from './Icons'
+import { SteamingBowlIcon } from './Icons'
 
 interface LayoutProps {
   children: ReactNode
@@ -17,6 +18,7 @@ const TEXT_SIZES = [
 
 export function Layout({ children, compactHeader = false }: LayoutProps) {
   const [textSize, setTextSize] = useState<number>(() => getStoredTextSize())
+  const { lang, setLang, t } = useI18n()
 
   const handleTextSize = (pct: number) => {
     applyTextSize(pct)
@@ -29,7 +31,7 @@ export function Layout({ children, compactHeader = false }: LayoutProps) {
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-pill focus:bg-gajar focus:px-4 focus:py-2 focus:font-semibold focus:text-ink"
       >
-        Skip to recipe content
+        {t.skipToContent}
       </a>
 
       <header className="border-b border-rule bg-cream/95">
@@ -42,25 +44,49 @@ export function Layout({ children, compactHeader = false }: LayoutProps) {
             to="/"
             className="inline-flex items-center gap-2.5 rounded-control py-1 text-ink hover:opacity-85"
           >
-            <span className="inline-flex h-9 w-9 items-center justify-center rounded-control bg-gajar-soft text-gajar">
-              <NotebookIcon className="h-5 w-5" />
+            <span className="inline-flex h-10 w-10 items-center justify-center rounded-control bg-gajar-soft text-gajar">
+              <SteamingBowlIcon className="h-6 w-6" />
             </span>
             <span className="flex flex-col leading-tight">
               <span className="font-serif text-xl font-bold tracking-tight">
-                Andaaz Se
+                {t.brandName}
               </span>
               {!compactHeader && (
                 <span className="text-sm text-ink-muted">
-                  Recipes from how people really cook
+                  {t.brandTagline}
                 </span>
               )}
             </span>
           </Link>
 
-          <nav aria-label="Primary navigation" className="flex flex-wrap items-center gap-3">
+          <nav aria-label="Primary navigation" className="flex flex-wrap items-center gap-2.5">
             <div
               role="group"
-              aria-label="Text size"
+              aria-label={t.languageLabel}
+              className="inline-flex flex-wrap items-center rounded-pill border border-rule bg-paper p-0.5"
+            >
+              {LANGUAGES.map((item) => (
+                <button
+                  key={item.code}
+                  type="button"
+                  onClick={() => setLang(item.code)}
+                  aria-label={item.englishName}
+                  aria-pressed={lang === item.code}
+                  title={item.englishName}
+                  className={`min-h-9 rounded-pill px-2.5 text-xs font-semibold transition-colors ${
+                    lang === item.code
+                      ? 'bg-gajar text-white'
+                      : 'text-ink-muted hover:text-ink'
+                  }`}
+                >
+                  {item.nativeLabel}
+                </button>
+              ))}
+            </div>
+
+            <div
+              role="group"
+              aria-label={t.textSizeLabel}
               className="inline-flex items-center rounded-pill border border-rule bg-paper p-0.5"
             >
               {TEXT_SIZES.map((s) => (
@@ -70,7 +96,7 @@ export function Layout({ children, compactHeader = false }: LayoutProps) {
                   onClick={() => handleTextSize(s.pct)}
                   aria-label={s.aria}
                   aria-pressed={textSize === s.pct}
-                  className={`min-h-10 rounded-pill px-2.5 text-xs font-bold transition-colors ${
+                  className={`min-h-9 rounded-pill px-2.5 text-xs font-bold transition-colors ${
                     textSize === s.pct
                       ? 'bg-ink text-cream'
                       : 'text-ink-muted hover:text-ink'
@@ -84,16 +110,16 @@ export function Layout({ children, compactHeader = false }: LayoutProps) {
             {USE_MOCK && (
               <Link
                 to="/dev/status"
-                className="inline-flex min-h-12 items-center rounded-pill border border-rule bg-paper-warm px-3 text-xs font-semibold text-ink-muted hover:text-ink"
+                className="inline-flex min-h-11 items-center rounded-pill border border-rule bg-paper-warm px-3 text-xs font-semibold text-ink-muted hover:text-ink"
               >
-                Sample mode
+                {t.sampleMode}
               </Link>
             )}
             <Link
               to="/new"
-              className="inline-flex min-h-12 items-center rounded-pill border border-rule bg-paper px-4 text-sm font-semibold text-ink hover:bg-paper-warm"
+              className="inline-flex min-h-11 items-center rounded-pill border border-rule bg-paper px-4 text-sm font-semibold text-ink hover:bg-paper-warm"
             >
-              Make a recipe
+              {t.makeRecipe}
             </Link>
           </nav>
         </div>

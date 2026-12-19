@@ -1,0 +1,58 @@
+{
+  "id": "butter-chicken",
+  "title": "Butter Chicken (Murgh Makhani)",
+  "status": "READY",
+  "video": { "kind": "file", "url": "/sample.mp4" },
+  "duration_sec": 2700,
+  "prep_minutes": 15,
+  "cook_minutes": 30,
+  "servings": 4,
+  "cook": { "name": "Harpreet Kaur", "relation": "Bua" },
+  "verified": { "by": "Family" },
+  "ingredients": [
+    { "id": "bc-1", "name": "Boneless chicken thighs", "quantity": "750", "unit": "g", "source": "said", "her_words": "Teen paav boneless chicken le lo", "at": 12 },
+    { "id": "bc-2", "name": "Hung curd (yogurt)", "quantity": "1/2", "unit": "cup", "source": "said", "her_words": "Aadha cup gaadha dahi marination ke liye", "at": 24 },
+    { "id": "bc-3", "name": "Ripe red tomatoes, pureed", "quantity": "6", "unit": "medium", "source": "said", "her_words": "Cheh laal tamatar pees kar daalna", "at": 45 },
+    { "id": "bc-4", "name": "White butter (Makhan)", "quantity": "3", "unit": "tbsp", "source": "shown", "her_words": "Bhar ke makhan daalo gravy mein", "at": 70 },
+    { "id": "bc-5", "name": "Kasuri methi (dried fenugreek)", "quantity": null, "unit": null, "source": "unknown", "her_words": "Thodi si kasuri methi haath se masal ke", "at": 120 },
+    { "id": "bc-6", "name": "Fresh cream", "quantity": "1/3", "unit": "cup", "source": "said", "her_words": "Aakhir mein ek tihaai cup malai ya cream", "at": 150 }
+  ],
+  "steps": [
+    {
+      "id": "bc-s1",
+      "text_en": "Marinate chicken in hung curd, ginger-garlic paste, Kashmiri red chili, and lemon juice for 20 minutes, then sear until charred.",
+      "text_hi": "चिकन को गाढ़े दही, अदरक-लहसुन पेस्ट, कश्मीरी लाल मिर्च और नींबू के रस में 20 मिनट मैरिनेट करें और सुनहरा भून लें।",
+      "start": 10,
+      "end": 60,
+      "checks": ["Chicken pieces lightly charred on edges"],
+      "ingredient_ids": ["bc-1", "bc-2"],
+      "timer_seconds": 1200,
+      "needs_review": false
+    },
+    {
+      "id": "bc-s2",
+      "text_en": "Simmer tomato puree with butter, whole spices, and soaked cashews until glossy and rich, then blend smooth.",
+      "text_hi": "टमाटर प्यूरी को मक्खन, खड़े मसालों और भीगे काजू के साथ गाढ़ा होने तक पकाएँ और चिकना पीस लें।",
+      "start": 60,
+      "end": 125,
+      "checks": ["Gravy turns deep orange-red and glossy"],
+      "ingredient_ids": ["bc-3", "bc-4"],
+      "timer_seconds": 900,
+      "needs_review": false
+    },
+    {
+      "id": "bc-s3",
+      "text_en": "Fold the seared chicken into the strained gravy, finish with crushed kasuri methi and fresh cream.",
+      "text_hi": "भुना हुआ चिकन छनी हुई ग्रेवी में मिलाएँ, ऊपर से कसूरी मेथी और ताज़ी क्रीम डालकर परोसें।",
+      "start": 125,
+      "end": 180,
+      "checks": ["Butter floats gently on top"],
+      "ingredient_ids": ["bc-5", "bc-6"],
+      "timer_seconds": 300,
+      "needs_review": false
+    }
+  ],
+  "questions": [
+    { "id": "q-bc-1", "ingredient_id": "bc-5", "text": "How much kasuri methi did you crush in at the end?" }
+  ]
+}

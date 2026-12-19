@@ -214,3 +214,20 @@ export function ArrowRightIcon({ className = 'w-5 h-5' }: IconProps) {
     </svg>
   )
 }
+
+export function SteamingBowlIcon({ className = 'w-6 h-6' }: IconProps) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden="true"
+      className={className}
+    >
+      {/* Two wavy steam wisps */}
+      <path d="M10.4 2.2c1.2 1.1 1.4 2.4.7 3.6-.6 1-.5 1.8.2 2.9-.9-.9-1.4-2-.8-3.3.5-1 .4-2-.1-3.2Z" />
+      <path d="M13.2 3.2c1.1 1 1.3 2.3.6 3.5-.5.9-.5 1.7.2 2.7-.9-.8-1.3-1.9-.8-3.1.5-1 .4-2-.0-3.1Z" />
+      {/* Bowl with flat top and rectangular base */}
+      <path d="M3.5 11.5h17c0 3.9-2.4 6.6-5.5 7.4V20.5H9v-1.6c-3.1-.8-5.5-3.5-5.5-7.4Z" />
+    </svg>
+  )
+}

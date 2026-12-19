@@ -1,0 +1,45 @@
+{
+  "id": "chole-bhature",
+  "title": "Punjabi Chole Bhature",
+  "status": "READY",
+  "video": { "kind": "file", "url": "/sample.mp4" },
+  "duration_sec": 2400,
+  "prep_minutes": 15,
+  "cook_minutes": 25,
+  "servings": 4,
+  "cook": { "name": "Sunita Devi", "relation": "Maasi" },
+  "verified": { "by": "Family" },
+  "ingredients": [
+    { "id": "cb-1", "name": "Kabuli chana (chickpeas), soaked", "quantity": "2", "unit": "cups", "source": "said", "her_words": "Do cup raat bhar bheege chhole", "at": 10 },
+    { "id": "cb-2", "name": "Tea bag (for dark color)", "quantity": "1", "unit": "piece", "source": "shown", "her_words": "Rang ke liye ek chai ki potli", "at": 25 },
+    { "id": "cb-3", "name": "All-purpose flour (Maida)", "quantity": "2", "unit": "cups", "source": "said", "her_words": "Do cup maida bhature ke liye", "at": 60 },
+    { "id": "cb-4", "name": "Anardana & amchur powder", "quantity": null, "unit": null, "source": "unknown", "her_words": "Khataas ke liye anardana aur amchur", "at": 100 }
+  ],
+  "steps": [
+    {
+      "id": "cb-s1",
+      "text_en": "Pressure cook soaked chickpeas with a tea bag, black cardamom, and salt until soft and dark brown.",
+      "text_hi": "भीगे छोलों को चाय की पत्ती की पोटली, बड़ी इलायची और नमक के साथ नरम होने तक उबालें।",
+      "start": 10,
+      "end": 55,
+      "checks": ["Chickpeas mash easily between fingers"],
+      "ingredient_ids": ["cb-1", "cb-2"],
+      "timer_seconds": 900,
+      "needs_review": false
+    },
+    {
+      "id": "cb-s2",
+      "text_en": "Simmer chole in onion-tomato-ginger masala, then roll rested maida dough and deep-fry into puffy golden bhature.",
+      "text_hi": "प्याज़-टमाटर मसाले में छोले पकाएँ, फिर मैदे के भटूरे बेलकर गरम तेल में फुलाकर तल लें।",
+      "start": 55,
+      "end": 140,
+      "checks": ["Bhature puff up immediately in hot oil"],
+      "ingredient_ids": ["cb-3", "cb-4"],
+      "timer_seconds": 600,
+      "needs_review": false
+    }
+  ],
+  "questions": [
+    { "id": "q-cb-1", "ingredient_id": "cb-4", "text": "How much amchur and anardana did you add?" }
+  ]
+}

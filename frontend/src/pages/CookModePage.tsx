@@ -6,7 +6,7 @@ import {
   formatDurationVerbose,
 } from '../lib/format'
 import { DISPLAY_STATUS_META, getDisplayStatus } from '../lib/status'
-import { getStoredLanguage, saveLanguage } from '../lib/storage'
+import { getStoredLanguage, isValidLanguage, saveLanguage } from '../lib/storage'
 import { useRecipePolling } from '../lib/useRecipePolling'
 import type { Ingredient, Language } from '../types'
 import {
@@ -38,8 +38,7 @@ export function CookModePage() {
     getStoredLanguage(),
   )
   const urlLang = searchParams.get('lang')
-  const language: Language =
-    urlLang === 'hi' || urlLang === 'en' ? urlLang : storedLanguage
+  const language: Language = isValidLanguage(urlLang) ? urlLang : storedLanguage
   const [checkedByStep, setCheckedByStep] = useState<Record<string, boolean[]>>({})
   const [activeTimer, setActiveTimer] = useState<ActiveTimer | null>(null)
   const [wakeLockActive, setWakeLockActive] = useState(false)

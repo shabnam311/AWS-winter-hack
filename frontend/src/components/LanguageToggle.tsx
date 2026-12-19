@@ -1,3 +1,4 @@
+import { LANGUAGES } from '../lib/i18n'
 import type { Language } from '../types'
 
 interface LanguageToggleProps {
@@ -12,39 +13,31 @@ export function LanguageToggle({
   large = false,
 }: LanguageToggleProps) {
   const btnPadding = large
-    ? 'px-4 min-h-14 min-w-14 text-base'
-    : 'px-3 py-1.5 text-sm'
+    ? 'px-3.5 min-h-12 text-sm'
+    : 'px-2.5 py-1.5 text-xs'
 
   return (
     <div
       role="group"
       aria-label="Recipe language"
-      className="inline-flex items-center rounded-pill border border-rule bg-paper p-1 shadow-card"
+      className="inline-flex flex-wrap items-center rounded-pill border border-rule bg-paper p-1 shadow-card"
     >
-      <button
-        type="button"
-        onClick={() => onChange('en')}
-        aria-pressed={language === 'en'}
-        className={`rounded-pill font-semibold transition-colors ${btnPadding} ${
-          language === 'en'
-            ? 'bg-ink text-cream'
-            : 'text-ink-muted hover:text-ink'
-        }`}
-      >
-        EN
-      </button>
-      <button
-        type="button"
-        onClick={() => onChange('hi')}
-        aria-pressed={language === 'hi'}
-        className={`rounded-pill font-hindi font-semibold transition-colors ${btnPadding} ${
-          language === 'hi'
-            ? 'bg-ink text-cream'
-            : 'text-ink-muted hover:text-ink'
-        }`}
-      >
-        हिं
-      </button>
+      {LANGUAGES.map((item) => (
+        <button
+          key={item.code}
+          type="button"
+          onClick={() => onChange(item.code)}
+          aria-pressed={language === item.code}
+          title={item.englishName}
+          className={`rounded-pill font-semibold transition-colors ${btnPadding} ${
+            language === item.code
+              ? 'bg-ink text-cream'
+              : 'text-ink-muted hover:text-ink'
+          }`}
+        >
+          {item.nativeLabel}
+        </button>
+      ))}
     </div>
   )
 }
