@@ -5,14 +5,43 @@ from botocore.exceptions import ClientError
 
 log = logging.getLogger()
 MAX_VIDEO = 300 * 1024 * 1024
+_CLIENTS = {}
+_GALLERY_CACHE = {"ts": 0.0, "data": None}
+
+def _is_test():
+    return os.environ.get("AWS_ACCESS_KEY_ID") == "test"
 
 def s3():
-    region = os.environ["AWS_REGION"]
-    return boto3.client("s3", region_name=region, endpoint_url=f"https://s3.{region}.amazonaws.com",
-                        config=Config(signature_version="s3v4", s3={"addressing_style": "virtual"}))
+    if _is_test():
+        region = os.environ["AWS_REGION"]
+        return boto3.client("s3", region_name=region, endpoint_url=f"https://s3.{region}.amazonaws.com",
+                            config=Config(signature_version="s3v4", s3={"addressing_style": "virtual"}))
+    if "s3" not in _CLIENTS:
+        region = os.environ["AWS_REGION"]
+        _CLIENTS["s3"] = boto3.client("s3", region_name=region, endpoint_url=f"https://s3.{region}.amazonaws.com",
+                                      config=Config(signature_version="s3v4", s3={"addressing_style": "virtual"}))
+    return _CLIENTS["s3"]
 
 def table():
-    return boto3.resource("dynamodb").Table(os.environ["TABLE"])
+    if _is_test():
+        return boto3.resource("dynamodb").Table(os.environ["TABLE"])
+    if "table" not in _CLIENTS:
+        _CLIENTS["table"] = boto3.resource("dynamodb").Table(os.environ["TABLE"])
+    return _CLIENTS["table"]
+
+def sfn():
+    if _is_test():
+        return boto3.client("stepfunctions")
+    if "sfn" not in _CLIENTS:
+        _CLIENTS["sfn"] = boto3.client("stepfunctions")
+    return _CLIENTS["sfn"]
+
+def polly():
+    if _is_test():
+        return boto3.client("polly")
+    if "polly" not in _CLIENTS:
+        _CLIENTS["polly"] = boto3.client("polly")
+    return _CLIENTS["polly"]
 
 def reply(code, body):
     return {"statusCode": code, "headers": {"content-type": "application/json"},
@@ -90,7 +119,7 @@ def process(rid, item):
         if e.response["Error"]["Code"] == "ConditionalCheckFailedException":
             return reply(202, {"status": "PROCESSING"})
         raise
-    boto3.client("stepfunctions").start_execution(
+    sfn().start_execution(
         stateMachineArn=os.environ["STATE_MACHINE"], name=f"{rid}-{attempt}",
         input=json.dumps({"recipeId": rid}))
     return reply(202, {"status": "PROCESSING"})
@@ -118,7 +147,7 @@ def speak(rid, item, body):
     try:
         s3().head_object(Bucket=os.environ["BUCKET"], Key=key)
     except ClientError:
-        audio = boto3.client("polly").synthesize_speech(
+        audio = polly().synthesize_speech(
             Text=steps[n][f"text_{lang}"][:600], VoiceId="Kajal", Engine="neural",
             LanguageCode=f"{lang}-IN", OutputFormat="mp3")["AudioStream"].read()
         s3().put_object(Bucket=os.environ["BUCKET"], Key=key, Body=audio, ContentType="audio/mpeg")
@@ -134,6 +163,9 @@ def delete(rid):
     return reply(200, {"deleted": True})
 
 def gallery_list():
+    now = datetime.datetime.now(datetime.timezone.utc).timestamp()
+    if not _is_test() and _GALLERY_CACHE["data"] is not None and now - _GALLERY_CACHE["ts"] < 15:
+        return reply(200, _GALLERY_CACHE["data"])
     item = table().get_item(Key={"pk": "GALLERY#INDEX"}).get("Item")
     entries = item.get("entries", []) if item else []
     out = []
@@ -143,6 +175,8 @@ def gallery_list():
         if thumb_key and not row.get("thumb"):
             row["thumb"] = get_url(thumb_key)
         out.append(row)
+    if not _is_test():
+        _GALLERY_CACHE.update(ts=now, data=out)
     return reply(200, out)
 
 def publish(rid, item, body):
@@ -189,6 +223,7 @@ def publish(rid, item, body):
     entries = [e for e in (existing.get("entries", []) if existing else []) if e.get("slug") != rid]
     entries.insert(0, entry)
     table().put_item(Item={"pk": "GALLERY#INDEX", "entries": entries[:24]})
+    _GALLERY_CACHE.update(ts=0.0, data=None)
     return reply(200, {"published": True, "slug": rid})
 
 def route(event):
