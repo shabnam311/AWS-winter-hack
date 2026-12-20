@@ -22,13 +22,28 @@ def heard(phrase, lines):
     m = SequenceMatcher(None, p, t, autojunk=False).find_longest_match()
     return m.size / len(p) >= 0.8
 
+MIXED = re.compile(r"(\d+)\s+(\d+)\s*/\s*(\d+)")
+FRAC = re.compile(r"(\d+)\s*/\s*(\d+)")
+
+def digits(text):
+    found = set()
+    for w, a, b in MIXED.findall(text):
+        if float(b):
+            found.add(float(w) + float(a) / float(b))
+    text = MIXED.sub(" ", text)
+    for a, b in FRAC.findall(text):
+        if float(b):
+            found.add(float(a) / float(b))
+    text = FRAC.sub(" ", text)
+    return found | {float(n) for n in re.findall(r"\d+(?:\.\d+)?", text)}
+
 def spoken_numbers(text):
-    found = {float(n) for n in re.findall(r"\d+(?:\.\d+)?", text)}
+    found = digits(text)
     return found | {float(WORDS[w]) for w in clean(text).split() if w in WORDS}
 
 def written_numbers(text):
     """Digits anywhere, plus English number words that sit next to a unit ('one cup')."""
-    found = {float(n) for n in re.findall(r"\d+(?:\.\d+)?", text)}
+    found = digits(text)
     near = re.findall(rf"\b(one|two|three|four|five|half|quarter)\b(?:\s+(?:a|an))?\s+{UNITS}\b", text.lower())
     return found | {float(WORDS[w]) for w in near}
 

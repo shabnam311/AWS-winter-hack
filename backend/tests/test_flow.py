@@ -85,6 +85,11 @@ def test_number_check():
     assert checks.invented("add one cup milk", "doodh dalo") == {1.0}
     assert not checks.invented("1 glass", "ek glass doodh")
     assert not checks.invented("Add one more stir", "stir it")
+    assert not checks.invented("1/2 teaspoon", "aadha teaspoon cocoa")
+    assert not checks.invented("1 1/2 cups", "dedh cup doodh")
+    assert not checks.invented("2 teaspoons", "do teaspoon brown sugar")
+    assert not checks.invented("3 cubes", "teen cube dark chocolate")
+    assert checks.invented("4 cups", "ek cup doodh") == {4.0}
 
 def test_translate_doc_adds_languages_and_keeps_quotes(monkeypatch):
     class FakeTranslate:
