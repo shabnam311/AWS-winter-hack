@@ -1,5 +1,5 @@
 import { useId, useRef, useState } from 'react'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import {
   createRecipe,
   startProcessing,
@@ -10,6 +10,7 @@ import { extractFrames, readVideoDuration } from '../lib/extractFrames'
 import { formatDurationVerbose } from '../lib/format'
 import {
   AlertIcon,
+  ArrowLeftIcon,
   CameraIcon,
   SpeakerIcon,
   SpoonIcon,
@@ -146,6 +147,13 @@ export function UploadPage() {
   return (
     <Layout>
       <div className="mx-auto max-w-2xl px-4 py-8 sm:py-12">
+        <Link
+          to="/"
+          className="mb-4 inline-flex min-h-11 items-center gap-2 rounded-pill border border-rule bg-paper px-4 text-sm font-semibold text-ink hover:bg-paper-warm"
+        >
+          <ArrowLeftIcon className="h-4 w-4" />
+          <span>Back to home</span>
+        </Link>
         <p className="text-xs font-semibold uppercase tracking-widest text-gajar">
           Make a recipe
         </p>

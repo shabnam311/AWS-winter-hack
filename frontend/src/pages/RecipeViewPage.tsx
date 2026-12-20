@@ -18,7 +18,7 @@ import {
 } from '../lib/storage'
 import type { DisplayStatus, Recipe } from '../types'
 import { ConfirmModal } from '../components/ConfirmModal'
-import { PlayIcon, PotIcon } from '../components/Icons'
+import { ArrowLeftIcon, PlayIcon, PotIcon } from '../components/Icons'
 import { IngredientCard } from '../components/IngredientCard'
 import { Layout } from '../components/Layout'
 import { QuestionsSection } from '../components/QuestionsSection'
@@ -182,6 +182,15 @@ export function RecipeViewPage({
       )}
 
       <div className="mx-auto max-w-6xl px-4 py-6 sm:py-8">
+        <div className="no-print mb-4">
+          <Link
+            to="/"
+            className="inline-flex min-h-11 items-center gap-2 rounded-pill border border-rule bg-paper px-4 text-sm font-semibold text-ink hover:bg-paper-warm"
+          >
+            <ArrowLeftIcon className="h-4 w-4" />
+            <span>{t.backToHome}</span>
+          </Link>
+        </div>
         {/* Save to Homepage Prompt (after upload / AI result) */}
         {canEdit && recipe.status === 'READY' && !dismissSavePrompt && (
           <div
