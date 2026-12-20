@@ -6,7 +6,6 @@ import {
   publishRecipeToHomepage,
   submitAnswer,
 } from '../api/client'
-import { captureFrameAt } from '../lib/extractFrames'
 import { formatDurationVerbose, formatTimestamp } from '../lib/format'
 import { useI18n } from '../lib/i18n'
 import { scaleIngredient } from '../lib/scale'
@@ -157,12 +156,7 @@ export function RecipeViewPage({
     setSavingToHome(true)
     setSaveHomeError(null)
     try {
-      let thumbDataUrl: string | null = null
-      if (recipe.video.kind === 'file' && recipe.video.url) {
-        const seekAt = recipe.steps[0]?.end ?? 2
-        thumbDataUrl = await captureFrameAt(recipe.video.url, seekAt)
-      }
-      await publishRecipeToHomepage(recipe, thumbDataUrl)
+      await publishRecipeToHomepage(recipe, null)
       setSavedToHome(true)
     } catch (err) {
       setSaveHomeError(
