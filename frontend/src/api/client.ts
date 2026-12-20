@@ -264,7 +264,7 @@ export async function publishRecipeToHomepage(
     cook: recipe.cook ?? { name: 'Home cook' },
     tags: [],
     duration_sec: durationSec,
-    thumb: thumbDataUrl ?? recipe.steps[0]?.frame_url,
+    thumb: thumbDataUrl ?? undefined,
     counts,
     verified: recipe.verified,
     video: recipe.video,

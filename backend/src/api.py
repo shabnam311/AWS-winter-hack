@@ -190,11 +190,6 @@ def publish(rid, item, body):
         if 0 < len(raw_bytes) <= 500_000:
             thumb_key = f"frames/{rid}/thumb.jpg"
             s3().put_object(Bucket=os.environ["BUCKET"], Key=thumb_key, Body=raw_bytes, ContentType="image/jpeg")
-    if not thumb_key:
-        for step in recipe.get("steps", []):
-            if step.get("frame"):
-                thumb_key = step["frame"]
-                break
     counts = {"said": 0, "shown": 0, "not_said": 0, "answered": 0}
     for ing in recipe.get("ingredients", []):
         if ing.get("corrected"):
