@@ -58,11 +58,11 @@ def test_whole_journey(aws, monkeypatch):
     assert call("POST", f"/recipes/{rid}/process", key=key)[1]["status"] == "PROCESSING"
 
     monkeypatch.setattr(pipeline, "ask", lambda c, schema, system=None, **kw:
-                        FAKE if schema is Recipe else Gesture(image=2, note="A small spoonful."))
+                        FAKE if schema is Recipe else pipeline.VisualBatch(servings=2, items=[pipeline.VisualItem(index=0, image=2, estimated_quantity="~1 tbsp", note="A small spoonful.")]))
     monkeypatch.setattr(pipeline, "translate_doc", lambda doc: None)   # Amazon Translate is not mocked
     pipeline.handler({"recipeId": rid}, None)
     ghee, milk, saffron = call("GET", f"/recipes/{rid}")[1]["recipe"]["ingredients"]
-    assert ghee["quantity"] is None and ghee["source"] == "shown"         # invented amount removed
+    assert ghee["quantity"] == "~1 tbsp" and ghee["source"] == "shown"     # invented amount removed, then estimated from a frame
     assert milk["quantity"] == "1 glass" and milk["source"] == "said"
     assert saffron["verified"] is False and saffron["quantity"] is None    # never said
     step = call("GET", f"/recipes/{rid}")[1]["recipe"]["steps"][0]
@@ -116,3 +116,9 @@ def test_translate_failure_falls_back_with_warning(monkeypatch):
     doc = {"ingredients": [], "steps": [{"text_en": "Stir", "checks": []}], "warnings": []}
     pipeline.translate_doc(doc)
     assert len(doc["warnings"]) == 4 and "text_ta" not in doc["steps"][0]
+
+def test_no_estimate_without_a_frame(aws, monkeypatch):
+    monkeypatch.setattr(pipeline, "estimate_from_video", lambda f, t, title: (["frames/x/00000.jpg"], pipeline.VisualBatch(items=[pipeline.VisualItem(index=0, image=None, estimated_quantity="unclear", note="")])))
+    doc = pipeline.verify(FAKE.model_copy(deep=True), [(1.0, 2.0, "thoda sa ghee dalo"), (10.0, 11.0, "ek glass doodh")], [(0, "frames/x/00000.jpg")])
+    ghee = doc["ingredients"][0]
+    assert ghee["quantity"] is None and ghee["source"] == "not_said"

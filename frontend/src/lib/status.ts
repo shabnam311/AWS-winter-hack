@@ -40,7 +40,7 @@ export const DISPLAY_STATUS_META: Record<
     chipClass: 'border-said/40 bg-said-soft text-ink',
   },
   shown: {
-    label: 'Shown on video',
+    label: 'Estimated from video',
     shortLabel: 'shown',
     explain: 'The cook did not say it, but their hand or spoon shows it.',
     icon: '',

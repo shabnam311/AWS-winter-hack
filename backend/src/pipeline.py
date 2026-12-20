@@ -148,9 +148,10 @@ def estimate_from_video(frames, targets, title):
     )
     content = [{"text": (
         f"These images from a cooking video for '{title}' are in time order (1 to {len(keys)}).\n"
-        f"Estimate the amount for EVERY ingredient listed below by looking at the pan, bowls, spoons, "
-        f"handfuls, and portion size in the video, using the cook's words as context. "
-        f"Always provide a realistic estimate like '~2 medium', '~1 tbsp', '~1/2 tsp', or '~1/2 cup'. "
+        f"For each ingredient below, give a rough amount estimate by looking at the spoons, handfuls, bowls, "
+        f"pan size and portion visible in the images. Use the cook's words as context. "
+        f"If the images give no basis at all (for example only a finished dish, or the ingredient is not visible), "
+        f"set image to null and estimated_quantity to 'unclear'. Write estimates as approximate, like '~1 tbsp' or '~1/2 cup'. "
         f"Also estimate how many people this dish serves.\n\nIngredients:\n{listing}"
     )}]
     def fetch_frame(k):
@@ -197,11 +198,13 @@ def verify(recipe, lines, frames):
                 if not doc.get("servings") and batch.servings:
                     doc["servings"] = batch.servings
                 for item in batch.items:
-                    if 0 <= item.index < len(targets):
+                    unclear = "unclear" in (item.estimated_quantity or "").lower()
+                    if 0 <= item.index < len(targets) and item.image and 1 <= item.image <= len(keys) and not unclear:
                         ing = targets[item.index]
-                        img_idx = item.image if item.image and 1 <= item.image <= len(keys) else 1
+                        img_idx = item.image
                         ing["source"] = "shown"
-                        ing["quantity"] = item.estimated_quantity
+                        est = item.estimated_quantity.strip()
+                        ing["quantity"] = est if est.startswith(("~", "about")) else "~" + est
                         ing["gesture"] = {"frame": keys[img_idx - 1], "note": item.note}
         except Exception:
             log.exception("vision batch failed")

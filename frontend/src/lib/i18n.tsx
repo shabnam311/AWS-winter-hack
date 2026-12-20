@@ -171,7 +171,7 @@ const TRANSLATIONS: Record<Language, Translations> = {
       'Film hands and pan on your phone while the cook talks naturally in their own language.',
     step2Title: '2. Check',
     step2Desc:
-      'Tap any ingredient to watch the moment the cook said it. Each amount is labelled Cook said, Shown on video or Not said.',
+      'Tap any ingredient to watch the moment the cook said it. Each amount is labelled Cook said, Estimated from video or Not said.',
     step3Title: '3. Cook',
     step3Desc:
       'One big step per screen, multi-language toggle, persistent timers, and replay of the cook’s own voice.',

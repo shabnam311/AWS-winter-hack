@@ -193,6 +193,7 @@ export async function startProcessing(id: string): Promise<void> {
 }
 
 let galleryCache: GalleryRecipeSummary[] | null = null
+const staticSlugs = new Set<string>()
 
 export function clearGalleryCache(): void {
   galleryCache = null
@@ -229,7 +230,9 @@ export async function listGalleryRecipes(): Promise<GalleryRecipeSummary[]> {
     const response = await fetch('/recipes/index.json', { method: 'GET' })
     if (response.ok) {
       const raw = (await response.json()) as unknown
-      pushItems(mapGalleryIndex(raw))
+      const mapped = mapGalleryIndex(raw)
+      for (const item of mapped) staticSlugs.add(item.slug)
+      pushItems(mapped)
     }
   } catch {
     // Ignore static index errors
@@ -290,7 +293,7 @@ export async function publishRecipeToHomepage(
 
 export async function getRecipe(id: string): Promise<Recipe> {
   const gallery = await listGalleryRecipes()
-  const galleryMatch = gallery.find((item) => item.slug === id)
+  const galleryMatch = gallery.find((item) => item.slug === id && staticSlugs.has(item.slug))
   if (galleryMatch) {
     const response = await fetch(
       `/recipes/${encodeURIComponent(galleryMatch.slug)}.json`,
