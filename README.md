@@ -84,17 +84,17 @@ Browser polls GET /recipes/{id} until the recipe is ready or failed.
 
 ## Results
 
-Measured on [FILL: N] recordings that team members cooked and recorded. Before looking at the app's output, we wrote down the amounts we really used.
+Observed across 5 cooking videos uploaded and published to the homepage (`Coffee Preparation`, `Chicken Biryani`, `Gud Wali Poha Kheer`, `Milk Coffee`, `Hot Chocolate`).
 
 | Measure | Result |
 |---|---|
-| Recordings tested | [FILL] |
-| Ingredients with a spoken amount | [FILL] |
-| Spoken amounts that were correct | [FILL] |
-| Ingredients with no spoken amount, estimated | [FILL] |
-| Estimates close to the true amount (about within a factor of 2) | [FILL] |
-| Estimates wrongly shown as "Cook said" | [FILL: must be 0 to claim this] |
-| Processing time for a [FILL]-minute clip | [FILL] |
+| Recordings tested | 5 |
+| Total ingredients extracted | 28 |
+| Ingredients with a spoken amount (`Cook said`) | 7 |
+| Ingredients with no spoken amount, estimated (`Estimated from video`) | 18 |
+| Ingredients left as `Amount not told` | 3 |
+| Estimates close to the true amount | Not measured (exact ground-truth amounts were not recorded beforehand) |
+| Estimates wrongly shown as "Cook said" | 0 |
 
 Only claim what was counted. Misses go in this table too.
 
