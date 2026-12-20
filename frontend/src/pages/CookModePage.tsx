@@ -1,13 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
-import { USE_MOCK, getStepSpeech } from '../api/client'
+import { USE_MOCK } from '../api/client'
 import {
   formatCountdown,
   formatDurationVerbose,
 } from '../lib/format'
 import { DISPLAY_STATUS_META, getDisplayStatus } from '../lib/status'
 import { getStepChecks, getStepText, useI18n } from '../lib/i18n'
-import { speak } from '../lib/speak'
 import { isValidLanguage } from '../lib/storage'
 import { useRecipePolling } from '../lib/useRecipePolling'
 import type { Ingredient, Language } from '../types'
@@ -16,7 +15,6 @@ import {
   ArrowRightIcon,
   CheckIcon,
   PlayIcon,
-  SpeakerIcon,
   TimerIcon,
 } from '../components/Icons'
 import { LanguageToggle } from '../components/LanguageToggle'
@@ -45,11 +43,8 @@ export function CookModePage() {
 
   // Audio / video playback states
   const [hearingCook, setHearingCook] = useState(false)
-  const [readingAloud, setReadingAloud] = useState(false)
-  const [audioNotice, setAudioNotice] = useState<string | null>(null)
 
   const videoPlayerRef = useRef<VideoPlayerHandle | null>(null)
-  const pollyAudioRef = useRef<HTMLAudioElement | null>(null)
 
   // Screen Wake Lock API where supported
   useEffect(() => {
@@ -110,24 +105,14 @@ export function CookModePage() {
 
   const stopAllAudio = () => {
     videoPlayerRef.current?.pause()
-    if (pollyAudioRef.current) {
-      pollyAudioRef.current.pause()
-      pollyAudioRef.current = null
-    }
     if ('speechSynthesis' in window) {
       window.speechSynthesis.cancel()
     }
     setHearingCook(false)
-    setReadingAloud(false)
-    setAudioNotice(null)
   }
 
   useEffect(() => {
     return () => {
-      if (pollyAudioRef.current) {
-        pollyAudioRef.current.pause()
-        pollyAudioRef.current = null
-      }
       if ('speechSynthesis' in window) {
         window.speechSynthesis.cancel()
       }
@@ -204,49 +189,6 @@ export function CookModePage() {
     stopAllAudio()
     setHearingCook(true)
     videoPlayerRef.current?.playSegment(step.start, step.end)
-  }
-
-  const handleReadAloud = async () => {
-    if (readingAloud) {
-      stopAllAudio()
-      return
-    }
-    stopAllAudio()
-    setReadingAloud(true)
-
-    const fallbackToBrowserSpeech = () => {
-      const ok = speak(stepText, language, {
-        onEnd: () => setReadingAloud(false),
-        onError: () => {
-          setReadingAloud(false)
-          setAudioNotice('Read aloud is unavailable in this browser.')
-        },
-      })
-      if (!ok) {
-        setAudioNotice('Read aloud is unavailable in this browser.')
-        setReadingAloud(false)
-      }
-    }
-
-    if (language === 'en' || language === 'hi') {
-      try {
-        const { url } = await getStepSpeech(recipe.id, safeIndex, language)
-        if (url) {
-          const audio = new Audio(url)
-          pollyAudioRef.current = audio
-          audio.onended = () => setReadingAloud(false)
-          audio.onerror = () => {
-            fallbackToBrowserSpeech()
-          }
-          await audio.play()
-          return
-        }
-      } catch {
-        // Fall back to browser speech synthesis if Polly fails
-      }
-    }
-
-    fallbackToBrowserSpeech()
   }
 
   const goToStep = (nextIndex: number) => {
@@ -438,7 +380,7 @@ export function CookModePage() {
             </div>
           )}
 
-          {/* Dual Audio Controls: Hear the Cook outlined, Next stays sole orange CTA */}
+          {/* Hear the Cook outlined, Next stays sole orange CTA */}
           <div className="mt-7 flex flex-col gap-3 sm:flex-row">
             <button
               type="button"
@@ -454,29 +396,7 @@ export function CookModePage() {
                 {hearingCook ? 'Stop' : 'Hear the cook say this'}
               </span>
             </button>
-
-            <button
-              type="button"
-              onClick={handleReadAloud}
-              className={`inline-flex min-h-14 items-center justify-center gap-2 rounded-pill border border-rule px-5 text-base font-semibold transition-colors ${
-                readingAloud
-                  ? 'bg-ink text-cream'
-                  : 'bg-paper text-ink hover:bg-paper-warm'
-              }`}
-            >
-              <SpeakerIcon className="h-5 w-5" />
-              <span>{readingAloud ? 'Stop Reading' : 'Read Aloud'}</span>
-            </button>
           </div>
-
-          {audioNotice && (
-            <p
-              role="status"
-              className="mt-3 rounded-control border border-rule bg-paper-warm px-3.5 py-2 text-sm text-ink-muted"
-            >
-              {audioNotice}
-            </p>
-          )}
 
           {/* Inline Kitchen Timer CTA */}
           {step.timer_seconds !== undefined && step.timer_seconds > 0 && (
