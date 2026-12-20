@@ -178,13 +178,6 @@ html[data-lang="hi"] .font-serif {
   line-height: 1.6;
 }
 
-html[data-lang="ur"] body,
-html[data-lang="ur"] .font-serif {
-  font-family: "Lalezar", "Noto Sans Arabic", system-ui, sans-serif;
-  font-size: 0.98rem;
-  line-height: 1.6;
-}
-
 html[data-lang="ta"] body,
 html[data-lang="ta"] .font-serif {
   font-family: "Noto Sans Tamil", "Inter", system-ui, sans-serif;

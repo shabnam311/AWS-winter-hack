@@ -47,7 +47,7 @@ No account and no login.
 - A recipe with ingredients, steps, "look for this" cues the cook described, and timers the cook mentioned.
 - Questions for the cook about anything missing, with tap-to-answer options.
 - Cook mode: one step per screen, large text, done-checks, timer, read-aloud.
-- Recipes in five interface languages: English, Hindi, Urdu, Tamil, Telugu. See Known limits for what that covers.
+- Recipes in four interface languages: English, Hindi, Tamil, Telugu. See Known limits for what that covers.
 - Share a recipe by link. Anyone with the link can read it. Only the browser that uploaded it can change or delete it.
 
 ## How it works
@@ -63,7 +63,7 @@ Browser (Amplify Hosting)
 Browser polls GET /recipes/{id} until the recipe is ready or failed.
 ```
 
-**What the AI does:** Transcribe turns speech into timed text. Nova writes the recipe from that text and, for amounts the cook did not give, looks at up to five video frames. Amazon Translate adds Hindi, Tamil, Telugu and Urdu text. **What plain code does:** timestamps, quote checking, number checking, labels, permissions, limits.
+**What the AI does:** Transcribe turns speech into timed text. Nova writes the recipe from that text and, for amounts the cook did not give, looks at up to five video frames. Amazon Translate adds Hindi, Tamil and Telugu text. **What plain code does:** timestamps, quote checking, number checking, labels, permissions, limits.
 
 ## Where AWS fits
 
@@ -77,7 +77,7 @@ Browser polls GET /recipes/{id} until the recipe is ready or failed.
 | Step Functions | Runs the pipeline with waits, retries and a failure state |
 | Transcribe | Speech to text with timestamps, multi-language |
 | Bedrock, Amazon Nova 2 Lite (global inference profile), via Strands Agents | Writes the recipe as structured output and estimates missing amounts from frames |
-| Translate | Hindi, Tamil, Telugu and Urdu text for steps, cues and ingredient names |
+| Translate | Hindi, Tamil and Telugu text for steps, cues and ingredient names |
 | Polly (Kajal, neural) | Read-aloud audio in Cook mode, English and Hindi |
 | CloudWatch, SNS | Logs and an email alarm when a run fails |
 | AWS SAM / CloudFormation | The whole backend as code (`backend/template.yaml`) |
@@ -105,14 +105,14 @@ Only claim what was counted. Misses go in this table too.
 | Upload, transcribe, recipe, labels, questions, corrections, Cook mode, delete | Built and used on the live site |
 | Quote check and spoken-number check | Built, covered by automated tests |
 | Estimates from video frames | Built. Accuracy is in the table above. Weak for small amounts and for still photos |
-| Five-language interface | Built. Hindi, Urdu, Tamil and Telugu strings should be checked by native speakers |
+| Four-language interface | Built. Hindi, Tamil and Telugu strings should be checked by native speakers |
 | Translated recipe text for real videos | Built with Amazon Translate (tested on Hindi-English clips; Tamil/Telugu end-to-end not tested) |
 | Accounts, "My recipes", sharing feed | Not built |
 | Load testing | Not done |
 
 ## Known limits
 
-- Speech is recognised in Hindi, English, Tamil and Telugu. A cook speaking another language will be misheard. Urdu is available as an interface and translated text only.
+- Speech is recognised in Hindi, English, Tamil and Telugu. A cook speaking another language will be misheard.
 - The model can mishear or mis-structure. The checks catch wrong numbers and unheard quotes, not every error.
 - Estimates from video are approximate. They are weaker for spices and small amounts, and for recordings that are photos with a voiceover.
 - A gesture in a video is not a measurement. A pinch is not 1/4 teaspoon.
@@ -166,7 +166,7 @@ AI tools used: Claude and Antigravity, for code review, debugging, drafting copy
 | Item | Source | Licence |
 |---|---|---|
 | Recipe videos and photos | Recorded by the team | Ours |
-| Fonts (Fraunces, Inter, Lalezar, Noto Sans Devanagari, Noto Sans Tamil, Plus Jakarta Sans, Timmana) | Google Fonts | SIL Open Font License 1.1 |
+| Fonts (Fraunces, Inter, Noto Sans Devanagari, Noto Sans Tamil, Plus Jakarta Sans, Timmana) | Google Fonts | SIL Open Font License 1.1 |
 | Libraries | React, Vite, Tailwind CSS, React Router, boto3, Strands Agents, pydantic | See each package |
 | Hosted services | AWS | AWS terms |
 

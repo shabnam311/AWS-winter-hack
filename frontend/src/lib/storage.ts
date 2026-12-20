@@ -28,7 +28,7 @@ export function removeEditKey(recipeId: string): void {
   }
 }
 
-const VALID_LANGS: ReadonlySet<Language> = new Set(['en', 'hi', 'ur', 'ta', 'te'])
+const VALID_LANGS: ReadonlySet<Language> = new Set(['en', 'hi', 'ta', 'te'])
 
 export function isValidLanguage(value: string | null): value is Language {
   return value !== null && VALID_LANGS.has(value as Language)
@@ -50,7 +50,6 @@ export function getStoredLanguage(): Language {
   if (typeof navigator !== 'undefined') {
     const nav = navigator.language.toLowerCase()
     if (nav.startsWith('hi')) return 'hi'
-    if (nav.startsWith('ur')) return 'ur'
     if (nav.startsWith('ta')) return 'ta'
     if (nav.startsWith('te')) return 'te'
   }

@@ -11,13 +11,12 @@ export type Source = 'said' | 'shown' | 'unknown'
 
 export type DisplayStatus = 'said' | 'shown' | 'answered' | 'not_said'
 
-export type Language = 'en' | 'hi' | 'ur' | 'ta' | 'te'
+export type Language = 'en' | 'hi' | 'ta' | 'te'
 
 export interface Ingredient {
   id: string
   name: string
   name_hi?: string
-  name_ur?: string
   name_ta?: string
   name_te?: string
   quantity: string | null
@@ -39,14 +38,12 @@ export interface Step {
   id: string
   text_en: string
   text_hi: string
-  text_ur?: string
   text_ta?: string
   text_te?: string
   start: number
   end: number
   checks: string[]
   checks_hi?: string[]
-  checks_ur?: string[]
   checks_ta?: string[]
   checks_te?: string[]
   ingredient_ids?: string[]

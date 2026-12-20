@@ -20,7 +20,7 @@ export function LanguageToggle({
   const current = LANGUAGES.find((item) => item.code === language) ?? LANGUAGES[0]
   const btnSize = large ? 'h-12 w-12 text-base' : 'h-9 w-9 text-sm'
   const collapsedWidth = large ? 'w-[3.5rem]' : 'w-[2.75rem]'
-  const expandedWidth = large ? 'w-[16.5rem]' : 'w-[12.75rem]'
+  const expandedWidth = large ? 'w-[13.5rem]' : 'w-[10.5rem]'
 
   return (
     <div

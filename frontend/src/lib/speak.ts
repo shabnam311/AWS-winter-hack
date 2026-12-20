@@ -3,7 +3,6 @@ import type { Language } from '../types'
 const SPEECH_LANG_MAP: Record<Language, string> = {
   en: 'en-IN',
   hi: 'hi-IN',
-  ur: 'ur-IN',
   ta: 'ta-IN',
   te: 'te-IN',
 }

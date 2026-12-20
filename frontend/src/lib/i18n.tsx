@@ -20,7 +20,6 @@ export interface LanguageOption {
 export const LANGUAGES: readonly LanguageOption[] = [
   { code: 'en', nativeLabel: 'English', shortLabel: 'E', englishName: 'English', dir: 'ltr' },
   { code: 'hi', nativeLabel: 'हिन्दी', shortLabel: 'ह', englishName: 'Hindi', dir: 'ltr' },
-  { code: 'ur', nativeLabel: 'اردو', shortLabel: 'ا', englishName: 'Urdu', dir: 'rtl' },
   { code: 'ta', nativeLabel: 'தமிழ்', shortLabel: 'த', englishName: 'Tamil', dir: 'ltr' },
   { code: 'te', nativeLabel: 'తెలుగు', shortLabel: 'త', englishName: 'Telugu', dir: 'ltr' },
 ]
@@ -363,120 +362,6 @@ const TRANSLATIONS: Record<Language, Translations> = {
       'gulab-jamun': 'गरमा-गरम गुलाब जामुन',
     },
   },
-  ur: {
-    brandName: 'کُک ود دادی',
-    brandTagline: 'اصلی باورچی خانے کی ترکیبیں',
-    skipToContent: 'سیدھے ترکیب پر جائیں',
-    sampleMode: 'سیمپل موڈ',
-    makeRecipe: 'ترکیب بنائیں',
-    languageLabel: 'سائٹ کی زبان',
-    textSizeLabel: 'تحریر کا سائز',
-
-    heroBadge: 'ان ترکیبوں کے لیے جو کہتی ہیں “انداز سے”',
-    heroTitle: '“تھوڑا سا” کو ایسی ترکیب میں بدلیں جس پر کوئی بھی عمل کر سکے۔',
-    heroSubtitle:
-      'کھانا پکانے کی ویڈیو اپ لوڈ کریں۔ ہم صرف وہی لکھتے ہیں جو باورچی نے کہا۔ جو بات واضح نہ ہو اسے “نہیں بتایا” لکھا جاتا ہے اور باورچی سے پوچھا جاتا ہے۔',
-    seeExample: 'ایک مثال ترکیب دیکھیں',
-    makeRecipeFromVideo: 'ویڈیو سے ترکیب بنائیں',
-
-    exampleCardTitle: 'مثال: اندازے کی مقدار',
-    cookSays: 'باورچی نے کہا',
-    vaguePhraseQuote: '“تھوڑا سا گھی”',
-    vaguePhraseDesc:
-      '1 چمچ فرض نہیں کیا گیا۔ “نہیں بتایا” لکھ کر باورچی کے لیے سوال شامل کیا۔',
-    afterCookAnswers: 'باورچی کے جواب کے بعد',
-    addedLaterCook: 'بعد میں شامل · باورچی',
-    vagueAnswerDesc: '2 چمچ۔ باورچی نے بعد میں بتایا۔',
-
-    galleryHeading: 'اصلی باورچی خانوں کی مشہور ترکیبیں',
-    browseAll: 'تمام ترکیبیں دیکھیں',
-    checkedBy: 'تصدیق شدہ',
-    minsUnit: 'منٹ',
-    cookTimeLabel: 'وقت',
-
-    step1Title: '1. ریکارڈ کریں',
-    step1Desc:
-      'فون سے ہاتھ اور برتن کی ویڈیو بنائیں جب باورچی اپنی زبان میں قدرتی انداز میں بتا رہا ہو۔',
-    step2Title: '2. جانچیں',
-    step2Desc:
-      'کسی بھی جز پر ٹیپ کریں اور ویڈیو کا وہ لمحہ دیکھیں۔ ہر مقدار پر “کہا”، “دکھایا” یا “نہیں بتایا” درج ہوتا ہے۔',
-    step3Title: '3. پکائیں',
-    step3Desc:
-      'ایک اسکرین پر ایک بڑا مرحلہ، زبان کی تبدیلی، ٹائمر اور باورچی کی اپنی آواز سنیں۔',
-
-    kitchenArchive: 'باورچی خانہ آرکائیو',
-    backHome: 'ہوم پر واپس',
-    allTag: 'سب',
-
-    notFoundCode: 'صفحہ 404',
-    notFoundTitle: 'یہ ترکیب نوٹ بک میں نہیں ملی',
-    notFoundDesc: 'اپنا لنک چیک کریں یا ہماری سیمپل ترکیب آزمائیں۔',
-    backToHome: 'ہوم پر جائیں',
-    trySample: 'سیمپل دیکھیں',
-
-    cookRecipeBtn: 'ترکیب',
-    cookStep: 'مرحلہ',
-    cookOf: 'از',
-    cookPrevious: 'پچھلا',
-    cookNext: 'اگلا',
-    cookListen: 'سنیں',
-    cookHearCook: 'باورچی کو سنیں',
-    cookAmountsInStep: 'اس مرحلے کے اجزاء',
-    cookWhatToLookFor: 'کیا دیکھنا ہے',
-    cookStartTimer: 'ٹائمر شروع کریں',
-    cookScreenAwake: 'اسکرین جاگتی رہے گی',
-    cookDone: 'مکمل!',
-
-    shareBtn: 'شیئر کریں',
-    linkCopied: 'لنک کاپی ہو گیا',
-    startCookMode: 'کک موڈ شروع کریں',
-    cookLabel: 'باورچی',
-    videoLabel: 'ویڈیو',
-    ingredientsLabel: 'اجزاء',
-    prepLabel: 'تیاری',
-    cookingTimeLabel: 'پکانے کا وقت',
-    servingsLabel: 'افراد کے لیے',
-    creditsLabel: 'کریڈٹس',
-    tapTimestampHint: 'وہ لمحہ دیکھنے کے لیے کسی بھی جز یا مرحلے کے ساتھ ▶ وقت پر ٹیپ کریں۔',
-    ingredientsSubtitle: 'باورچی کے اپنے الفاظ واوین میں ہیں۔ سامان جمع کرتے وقت نشان لگائیں۔',
-    stepsLabel: 'مراحل',
-    stepsSubtitle: 'کلپ دیکھنے کے لیے کسی بھی مرحلے پر ٹیپ کریں',
-    trustEveryAmount: 'اس ترکیب کی ہر مقدار باورچی نے خود بتائی ہے۔',
-    trustNotSaidSummary: 'مقداریں نہیں بتائی گئیں۔ ہم نے اندازہ نہیں لگایا۔',
-    trustSeeQuestions: 'نیچے باورچی سے پوچھیں ↓',
-    trustWhatMean: 'ان لیبلز کا کیا مطلب ہے؟',
-    trustTapColour: 'صرف وہ اجزاء دیکھنے کے لیے رنگ پر ٹیپ کریں۔',
-    trustShowAll: 'سب دکھائیں',
-    howMuchMissing: 'کتنا ڈالیں؟',
-    cookDidNotTell: 'باورچی نے مقدار نہیں بتائی۔',
-    askTheCookBtn: 'باورچی سے پوچھیں',
-    closeBtn: 'بند کریں',
-    stepOneAmountMissing: 'ایک مقدار غائب ہے',
-    lookForThis: 'اس پر دھیان دیں',
-    statusLabels: {
-      said: { label: 'باورچی نے بتایا', shortLabel: 'بتایا', explain: 'باورچی نے یہ مقدار بول کر بتائی۔' },
-      shown: { label: 'ویڈیو سے اندازہ', shortLabel: 'اندازہ', explain: 'ویڈیو میں برتن، چمچ یا مقدار دیکھ کر اندازہ لگایا گیا۔' },
-      not_said: { label: 'مقدار نہیں بتائی', shortLabel: 'غائب', explain: 'مقدار نہیں بتائی گئی۔ ہم نے اندازہ نہیں لگایا۔' },
-      answered: { label: 'باورچی نے بعد میں شامل کیا', shortLabel: 'بعد میں شامل', explain: 'ترکیب بننے کے بعد باورچی نے جواب دیا۔' },
-    },
-
-    savePromptTitle: 'کیا اس ترکیب کو ہوم پیج پر محفوظ کریں؟',
-    savePromptDesc: 'ویڈیو تھمب نیل کے ساتھ ہوم پیج پر ایک نیا باکس شامل کریں تاکہ کوئی بھی اسے کھول کر پکا سکے۔',
-    savePromptYes: 'ہاں، ہوم پیج پر محفوظ کریں',
-    savePromptNo: 'نہیں',
-    savePromptSaving: 'محفوظ ہو رہا ہے...',
-    savePromptSaved: 'ہوم پیج پر محفوظ ہو گئی!',
-    savePromptViewHome: 'ہوم پیج پر دیکھیں',
-
-    dishTitles: {
-      'butter-chicken': 'بٹر چکن (مرغ مکھنی)',
-      'hyderabadi-biryani': 'حیدرآبادی چکن دم بریانی',
-      'masala-dosa': 'کرسپی مسالہ ڈوسا',
-      'paneer-tikka': 'اسموکی پنیر ٹکا',
-      'chole-bhature': 'پنجابی چھولے بھٹورے',
-      'gulab-jamun': 'گرما گرم گلاب جامن',
-    },
-  },
   ta: {
     brandName: 'குக் வித் தாதி',
     brandTagline: 'உண்மையான சமையலறைகளின் சமையல் குறிப்புகள்',
@@ -719,7 +604,7 @@ const I18nContext = createContext<I18nContextValue | null>(null)
 export function I18nProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Language>(() => getStoredLanguage())
 
-  const dir: 'ltr' | 'rtl' = lang === 'ur' ? 'rtl' : 'ltr'
+  const dir: 'ltr' | 'rtl' = 'ltr'
 
   useEffect(() => {
     document.documentElement.lang = lang
@@ -757,8 +642,6 @@ export function getStepText(step: Step, lang: Language): string {
   switch (lang) {
     case 'hi':
       return step.text_hi || step.text_en
-    case 'ur':
-      return step.text_ur || step.text_en
     case 'ta':
       return step.text_ta || step.text_en
     case 'te':
@@ -772,13 +655,11 @@ export function getStepChecks(step: Step, lang: Language): string[] {
   const localized =
     lang === 'hi'
       ? step.checks_hi
-      : lang === 'ur'
-        ? step.checks_ur
-        : lang === 'ta'
-          ? step.checks_ta
-          : lang === 'te'
-            ? step.checks_te
-            : step.checks
+      : lang === 'ta'
+        ? step.checks_ta
+        : lang === 'te'
+          ? step.checks_te
+          : step.checks
   return localized && localized.length > 0 ? localized : step.checks
 }
 
@@ -786,8 +667,6 @@ export function getIngredientName(ing: Ingredient, lang: Language): string {
   switch (lang) {
     case 'hi':
       return ing.name_hi || ing.name
-    case 'ur':
-      return ing.name_ur || ing.name
     case 'ta':
       return ing.name_ta || ing.name
     case 'te':

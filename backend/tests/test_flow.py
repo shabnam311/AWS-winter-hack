@@ -103,7 +103,7 @@ def test_translate_doc_adds_languages_and_keeps_quotes(monkeypatch):
            "warnings": []}
     pipeline.translate_doc(doc)
     assert doc["ingredients"][0]["name_ta"] == "[ta] ghee"
-    assert doc["steps"][0]["text_ur"] == "[ur] Heat the ghee"
+    assert doc["steps"][0]["text_hi"] == "[hi] Heat the ghee"
     assert doc["steps"][0]["checks_te"] == ["[te] it smells nutty", "[te] it shines"]
     assert doc["ingredients"][0]["her_words"] == "thoda sa ghee"      # quote untouched
     assert doc["warnings"] == []
@@ -115,7 +115,7 @@ def test_translate_failure_falls_back_with_warning(monkeypatch):
     monkeypatch.setattr(pipeline.boto3, "client", lambda name, *a, **k: Broken())
     doc = {"ingredients": [], "steps": [{"text_en": "Stir", "checks": []}], "warnings": []}
     pipeline.translate_doc(doc)
-    assert len(doc["warnings"]) == 4 and "text_ta" not in doc["steps"][0]
+    assert len(doc["warnings"]) == 3 and "text_ta" not in doc["steps"][0]
 
 def test_no_estimate_without_a_frame(aws, monkeypatch):
     monkeypatch.setattr(pipeline, "estimate_from_video", lambda f, t, title: (["frames/x/00000.jpg"], pipeline.VisualBatch(items=[pipeline.VisualItem(index=0, image=None, estimated_quantity="unclear", note="")])))

@@ -213,7 +213,7 @@ def verify(recipe, lines, frames):
     doc["warnings"] = warnings
     return doc
 
-LANGUAGES = {"hi": "Hindi", "ta": "Tamil", "te": "Telugu", "ur": "Urdu"}
+LANGUAGES = {"hi": "Hindi", "ta": "Tamil", "te": "Telugu"}
 
 def translate_lines(lines, lang):
     """Amazon Translate with in-memory warm-container cache, one call per ~8 KB."""
@@ -242,7 +242,7 @@ def translate_lines(lines, lang):
     return [_TRANSLATE_CACHE[(lang, line)] for line in lines]
 
 def translate_doc(doc):
-    """Add Hindi, Tamil, Telugu and Urdu text. The cook's own quotes are never translated."""
+    """Add Hindi, Tamil and Telugu text. The cook's own quotes are never translated."""
     lines, slots = [], []
     def add(text, target, key):
         lines.append(" ".join(str(text).split()))
