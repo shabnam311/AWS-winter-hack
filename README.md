@@ -18,7 +18,7 @@ Built for Winter Hacks (WeMakeDevs x AWS Builder Center), 17 to 20 December 2026
 
 No account and no login.
 
-1. Open the live site. The homepage lists recipes recorded by the team. [FILL: say who cooked them]
+1. Open the live site. The homepage lists recipes recorded by the team.
 2. Open one. Tap an ingredient or a step: the video jumps to the moment the cook said it.
 3. Look at the amount labels (explained below). Find one marked **Estimated from video** and compare it with the amount in the cook's own words.
 4. Find an amount marked **Amount not told** and answer it. Your answer appears as **Answered**, and the original stays visible.
@@ -106,7 +106,7 @@ Only claim what was counted. Misses go in this table too.
 | Quote check and spoken-number check | Built, covered by automated tests |
 | Estimates from video frames | Built. Accuracy is in the table above. Weak for small amounts and for still photos |
 | Five-language interface | Built. Hindi, Urdu, Tamil and Telugu strings should be checked by native speakers |
-| Translated recipe text for real videos | Built with Amazon Translate. [FILL: say whether you tested a Tamil or Telugu clip end to end] |
+| Translated recipe text for real videos | Built with Amazon Translate (tested on Hindi-English clips; Tamil/Telugu end-to-end not tested) |
 | Accounts, "My recipes", sharing feed | Not built |
 | Load testing | Not done |
 
@@ -157,11 +157,9 @@ Without `VITE_USE_MOCK=false` the front end runs on built-in sample data. Set it
 - `frontend/` React, Vite, TypeScript, Tailwind CSS
 - `docs/` screenshots, UI notes, change log
 
-## Team and AI tools
+## AI tools
 
-[FILL: names and one line for what each person built.]
-
-AI tools used: Claude, for [FILL: for example code review, drafting copy and test scripts]. [FILL: any other tool.] Details in [CONTRIBUTIONS.md](CONTRIBUTIONS.md).
+AI tools used: Claude and Antigravity, for code review, debugging, drafting copy, and deployment support.
 
 ## Credits and licences
 
