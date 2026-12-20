@@ -7,6 +7,7 @@ import {
 } from '../lib/format'
 import { DISPLAY_STATUS_META, getDisplayStatus } from '../lib/status'
 import { getStepChecks, getStepText, useI18n } from '../lib/i18n'
+import { speak } from '../lib/speak'
 import { isValidLanguage } from '../lib/storage'
 import { useRecipePolling } from '../lib/useRecipePolling'
 import type { Ingredient, Language } from '../types'
@@ -213,34 +214,39 @@ export function CookModePage() {
     stopAllAudio()
     setReadingAloud(true)
 
-    try {
-      const { url } = await getStepSpeech(recipe.id, safeIndex, language)
-      if (url) {
-        const audio = new Audio(url)
-        pollyAudioRef.current = audio
-        audio.onended = () => setReadingAloud(false)
-        audio.onerror = () => {
+    const fallbackToBrowserSpeech = () => {
+      const ok = speak(stepText, language, {
+        onEnd: () => setReadingAloud(false),
+        onError: () => {
           setReadingAloud(false)
-          setAudioNotice('Could not play read-aloud audio.')
-        }
-        await audio.play()
-        return
-      }
-
-      if ('speechSynthesis' in window) {
-        const utterance = new SpeechSynthesisUtterance(stepText)
-        utterance.lang = language === 'hi' ? 'hi-IN' : 'en-IN'
-        utterance.onend = () => setReadingAloud(false)
-        utterance.onerror = () => setReadingAloud(false)
-        window.speechSynthesis.speak(utterance)
-      } else {
+          setAudioNotice('Read aloud is unavailable in this browser.')
+        },
+      })
+      if (!ok) {
         setAudioNotice('Read aloud is unavailable in this browser.')
         setReadingAloud(false)
       }
-    } catch {
-      setAudioNotice('Could not load read-aloud audio.')
-      setReadingAloud(false)
     }
+
+    if (language === 'en' || language === 'hi') {
+      try {
+        const { url } = await getStepSpeech(recipe.id, safeIndex, language)
+        if (url) {
+          const audio = new Audio(url)
+          pollyAudioRef.current = audio
+          audio.onended = () => setReadingAloud(false)
+          audio.onerror = () => {
+            fallbackToBrowserSpeech()
+          }
+          await audio.play()
+          return
+        }
+      } catch {
+        // Fall back to browser speech synthesis if Polly fails
+      }
+    }
+
+    fallbackToBrowserSpeech()
   }
 
   const goToStep = (nextIndex: number) => {
