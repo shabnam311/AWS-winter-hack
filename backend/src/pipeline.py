@@ -11,8 +11,8 @@ from pydantic import BaseModel, Field
 
 class VisualItem(BaseModel):
     index: int = Field(description="0-based index of the ingredient from the list")
-    image: Optional[int] = Field(None, description="1-based image that best shows it, or 1 if estimating from overall dish")
-    estimated_quantity: str = Field(description="realistic visual estimate like '~2 medium', '~1 tbsp', '~1/2 tsp', '~1/2 cup'")
+    image: Optional[int] = Field(None, description="1-based image that shows the amount being handled, or null if no image gives a basis")
+    estimated_quantity: str = Field(description="approximate amount like '~2 medium', '~1 tbsp', '~1/2 cup', or 'unclear' if no image gives a basis")
     note: str = Field(description="one short sentence explaining what was seen in the video or pan")
 
 class VisualBatch(BaseModel):
