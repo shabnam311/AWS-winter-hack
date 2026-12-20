@@ -1,4 +1,5 @@
 import base64, datetime, hashlib, hmac, json, logging, os, re, secrets
+from decimal import Decimal
 import boto3
 from botocore.config import Config
 from botocore.exceptions import ClientError
@@ -43,9 +44,14 @@ def polly():
         _CLIENTS["polly"] = boto3.client("polly")
     return _CLIENTS["polly"]
 
+def _json_default(o):
+    if isinstance(o, Decimal):
+        return int(o) if o == int(o) else float(o)
+    raise TypeError(f"Object of type {type(o).__name__} is not JSON serializable")
+
 def reply(code, body):
     return {"statusCode": code, "headers": {"content-type": "application/json"},
-            "body": json.dumps(body, ensure_ascii=False)}
+            "body": json.dumps(body, ensure_ascii=False, default=_json_default)}
 
 def get_url(key):
     return s3().generate_presigned_url("get_object", ExpiresIn=3600,
